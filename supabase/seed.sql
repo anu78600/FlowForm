@@ -1,0 +1,6 @@
+-- Development seed data, loaded by `supabase db reset` on a local stack only.
+-- It never runs against a hosted project.
+--
+-- Intentionally empty for now. Organisation settings and form categories are
+-- created by the migrations themselves. Sample sites, in-charges and reporting
+-- periods are added here in Phase 3, once their import screens exist.

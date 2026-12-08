@@ -47,9 +47,13 @@ Delivered: docs 01–05 and the progress checklist. **Waiting for your approval 
 - Audit: trigger-based row auditing, sign-in events and a basic audit-log list.
 - Delivery: GitHub repository and a Vercel project with preview and production environments.
 
+**Delivery in two steps.** The Supabase project, GitHub repository and Vercel project belong to you, so Phase 1 is delivered in two steps:
+- **1a: Offline foundation** *(done 8 Dec 2026)*. Everything that can be built and verified without credentials: the scaffold, migrations 01–08 (tested offline on PGlite, an in-process PostgreSQL), the admin shell with every module, the sign-in, sign-out and password-reset code, settings, the audit-log list, the secret-bundle check and the README. In `next dev` without a database the admin area runs in a read-only **preview mode**; a production build without a database refuses `/admin` with a 503. The code is on GitHub (`anu78600/FlowForm`).
+- **1b: Connect Supabase.** Create the dev project, push the migrations, create the super administrator, and verify sign-in, sign-out, password reset and audit entries end to end. Then build and verify TOTP enrolment and challenge, enable the "Require MFA" switch, and connect Vercel for preview deployments.
+
 **Acceptance tests**
-- [ ] An automated RLS matrix shows that `anon` can't read or write any table or call any function, a signed-in non-admin sees nothing, and an administrator sees everything.
-- [ ] An automated check of the build output confirms the secret key is in no client bundle.
+- [x] An automated RLS matrix shows that `anon` can't read or write any table or call any function, a signed-in non-admin sees nothing, and an administrator sees everything. *(PGlite, `npm run test:db`; repeated against the real project in step 1b.)*
+- [x] An automated check of the build output confirms the secret key is in no client bundle. *(`npm run check:bundle`, also run with fake secret values set.)*
 - [ ] Signed-out users and non-admins are redirected away from `/admin` and receive no data.
 - [ ] Administrator sign-in works with and without MFA, and appears in the audit log.
 - [ ] Build, type check, lint and tests pass, and the preview deployment is live on Vercel.

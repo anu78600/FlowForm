@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { PGlite, Transaction } from "@electric-sql/pglite"
 
 import { ADMIN, USER, seedFixtures, type Fixtures } from "./fixtures"
-import { asOwner, asRole, count, createAuthUser, createTestDatabase } from "./harness"
+import { asOwner, asRole, count, createAuthUser, createTestDatabase } from "./harness.mts"
 
 let db: PGlite
 let f: Fixtures

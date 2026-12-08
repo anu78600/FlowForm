@@ -4,7 +4,7 @@
  */
 import type { PGlite, Transaction } from "@electric-sql/pglite"
 
-import { createAuthUser } from "./harness"
+import { createAuthUser } from "./harness.mts"
 
 export interface Fixtures {
   adminId: string
@@ -64,10 +64,9 @@ export async function createPublishedForm(db: Db, slug: string, cycleId: string 
      values ($1, 'clear', 'Clear', 0) returning id`,
     [choiceQuestionId],
   )
-  await db.query(
-    `update public.form_versions set status = 'published', published_at = now() where id = $1`,
-    [versionId],
-  )
+  await db.query(`update public.form_versions set status = 'published', published_at = now() where id = $1`, [
+    versionId,
+  ])
   await db.query(
     `update public.forms set status = 'published', current_version_id = $2, first_published_at = now()
      where id = $1`,
@@ -92,10 +91,11 @@ export async function seedFixtures(db: PGlite): Promise<Fixtures> {
     db,
     `insert into public.respondents (full_name, phone) values ('Rahul Sharma', '+919876543210') returning id`,
   )
-  await db.query(
-    `insert into public.site_assignments (site_id, respondent_id) values ($1, $3), ($2, $3)`,
-    [siteA1, siteA2, respondentId],
-  )
+  await db.query(`insert into public.site_assignments (site_id, respondent_id) values ($1, $3), ($2, $3)`, [
+    siteA1,
+    siteA2,
+    respondentId,
+  ])
 
   const { id: cycleId } = await one<{ id: string }>(
     db,

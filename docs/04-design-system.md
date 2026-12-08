@@ -36,7 +36,7 @@ Variable names follow shadcn/ui conventions, so components pick them up without 
 | `--primary` | `#1b64be` | Primary buttons, links, active navigation | White text on it: 5.81:1 ✓ |
 | `--primary-hover` | `#1757ac` | Hover and pressed state | White text: 7.01:1 ✓ |
 | `--accent` | `#eaf2fd` | Selected navigation item, info backgrounds | `#1757ac` text on it: 6.22:1 ✓ |
-| `--ring` | `#338ced` | Focus ring: 2 px wide with a 2 px offset | n/a |
+| `--ring` | `#338ced` | Focus ring: 2 px wide with a 2 px offset (a global `:focus-visible` outline; form controls add a soft ring) | n/a |
 | `--success` / `--success-bg` | `#006c10` / `#e9f7ec` | Success badges and messages | 6.02:1 ✓ |
 | `--warning` / `--warning-bg` | `#7a4a00` / `#fff5df` | Warning badges and messages | 6.90:1 ✓ |
 | `--danger` / `--danger-bg` | `#b42318` / `#fdecec` | Error text and badges | 5.76:1 ✓ |
@@ -121,7 +121,7 @@ Numbers in tables and on axes use `font-variant-numeric: tabular-nums` and are r
 ## 5. Iconography
 
 - **Lucide**, with a 1.75 stroke for a lighter, more refined line than the default 2.
-- 16 px in buttons, tables and dense UI; 20 px in navigation; 40 px inside a 64 px muted circle for empty states.
+- 16 px in buttons, tables, navigation and dense UI; 40 px inside a 64 px muted circle for empty states. The 1.75 stroke is set once in `globals.css` (`svg.lucide`).
 - Icons take text colours. An icon is never the only carrier of meaning; it always sits with a label or tooltip.
 
 ---
@@ -132,8 +132,8 @@ Numbers in tables and on axes use `font-variant-numeric: tabular-nums` and are r
 
 | Region | Specification |
 |---|---|
-| Sidebar | 248 px expanded, 64 px collapsed (icon rail with tooltips). The state is remembered in a cookie. Below 1024 px it becomes a slide-over sheet. |
-| Navigation groups | **Overview** · **Forms:** Forms, Create form · **Collection:** Responses, Reporting periods, Analytics · **Directory:** Sites & locations, Users & access · **System:** Audit logs, Settings · account menu at the bottom |
+| Sidebar | 248 px expanded, 48 px collapsed (icon rail with tooltips; shadcn's rail width, which fits 16 px icons). Toggle with the button or Ctrl/⌘ + B. The state is remembered in a cookie. Below 1024 px it becomes a slide-over sheet. |
+| Navigation groups | **Overview** · **Forms:** Forms, Create form · **Collection:** Responses, Reporting periods, Analytics · **Directory:** Sites & locations, Users & access · **System:** Audit logs, Settings. The account menu sits in the top bar, so it is also reachable on phones. |
 | Active item | `--accent` background, `--primary-hover` text and icon |
 | Top bar | 56 px: sidebar toggle, breadcrumbs, a "Development" environment badge outside production, account menu |
 | Content | Maximum width 1440 px. Order: page header (title, one-line description, primary action on the right), then one filter row, then content. |

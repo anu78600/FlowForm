@@ -82,10 +82,7 @@ export async function asOwner<T>(db: PGlite, fn: (tx: Transaction) => Promise<T>
 
 /** Creates a user in auth.users (as Supabase Auth would) and returns its ID. */
 export async function createAuthUser(db: PGlite | Transaction, email: string): Promise<string> {
-  const { rows } = await db.query<{ id: string }>(
-    "insert into auth.users (email) values ($1) returning id",
-    [email],
-  )
+  const { rows } = await db.query<{ id: string }>("insert into auth.users (email) values ($1) returning id", [email])
   return rows[0].id
 }
 

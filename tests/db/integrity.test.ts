@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { PGlite } from "@electric-sql/pglite"
 
 import { createPublishedForm, insertSubmission, seedFixtures, type Fixtures } from "./fixtures"
-import { asOwner, count, createAuthUser, createTestDatabase } from "./harness"
+import { asOwner, count, createAuthUser, createTestDatabase } from "./harness.mts"
 
 let db: PGlite
 let f: Fixtures
@@ -209,10 +209,9 @@ describe("versions are frozen once published", () => {
          values ($1, 'work_progress', 'percentage', 'Overall work progress (%)', 0)`,
         [draftId],
       )
-      await tx.query(
-        "update public.form_versions set status = 'superseded', superseded_at = now() where id = $1",
-        [f.versionId],
-      )
+      await tx.query("update public.form_versions set status = 'superseded', superseded_at = now() where id = $1", [
+        f.versionId,
+      ])
       await tx.query("update public.form_versions set status = 'published', published_at = now() where id = $1", [
         draftId,
       ])
@@ -325,10 +324,10 @@ describe("sites, assignments and periods", () => {
         "insert into public.site_assignments (site_id, respondent_id, valid_from) values ($1, $2, current_date + 10)",
         [f.siteA1, suresh],
       )
-      await tx.query(
-        "insert into public.site_assignments (site_id, respondent_id, role) values ($1, $2, 'deputy')",
-        [f.siteA2, suresh],
-      )
+      await tx.query("insert into public.site_assignments (site_id, respondent_id, role) values ($1, $2, 'deputy')", [
+        f.siteA2,
+        suresh,
+      ])
       return count(tx, "select 1 from public.site_assignments")
     })
     expect(n).toBe(4)
@@ -378,7 +377,10 @@ describe("sites, assignments and periods", () => {
       await insert("late", 20, "-3 days", "-1 day", "1 day")
       await insert("closed", 30, "-3 days", "-2 days", "-1 day")
       await insert("cancelled", 40, "-1 day", "1 day", null)
-      await tx.query("update public.reporting_periods set status = 'cancelled' where cycle_id = $1 and name = 'cancelled'", [c])
+      await tx.query(
+        "update public.reporting_periods set status = 'cancelled' where cycle_id = $1 and name = 'cancelled'",
+        [c],
+      )
       const { rows } = await tx.query<{ name: string; effective_state: string }>(
         "select name, effective_state::text from public.reporting_period_states where cycle_id = $1 order by period_start",
         [c],

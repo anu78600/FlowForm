@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { PGlite } from "@electric-sql/pglite"
 
 import { ADMIN, USER, insertSubmission, seedFixtures, type Fixtures } from "./fixtures"
-import { asOwner, asRole, count, createTestDatabase } from "./harness"
+import { asOwner, asRole, count, createTestDatabase } from "./harness.mts"
 
 /** Every table in the public schema. A new table must be added here (and to the policies). */
 const TABLES = [
@@ -65,10 +65,7 @@ beforeAll(async () => {
      values ($1, $2, $3, '62'::jsonb, 62)`,
     [submissionId, f.questionId, f.versionId],
   )
-  await db.query(
-    `insert into public.form_sites (form_id, site_id) values ($1, $2)`,
-    [f.formId, f.siteA1],
-  )
+  await db.query(`insert into public.form_sites (form_id, site_id) values ($1, $2)`, [f.formId, f.siteA1])
   await db.query(
     `insert into public.form_access_tokens (form_id, respondent_id, token_hash, token_ciphertext, token_hint)
      values ($1, $2, extensions.digest('token-1', 'sha256'), 'ciphertext', 'ab12')`,
@@ -127,9 +124,7 @@ describe("schema-wide guarantees", () => {
   })
 
   it("does not let anon use the private schema", async () => {
-    const { rows } = await db.query<{ ok: boolean }>(
-      "select has_schema_privilege('anon', 'private', 'usage') as ok",
-    )
+    const { rows } = await db.query<{ ok: boolean }>("select has_schema_privilege('anon', 'private', 'usage') as ok")
     expect(rows[0].ok).toBe(false)
   })
 
@@ -200,9 +195,7 @@ describe("signed-in user without administrator access", () => {
 
   it("sees only their own profile", async () => {
     const rows = await asRole(db, "authenticated", USER(f), async (tx) => {
-      const { rows } = await tx.query<{ email: string; role: string | null }>(
-        "select email, role from public.profiles",
-      )
+      const { rows } = await tx.query<{ email: string; role: string | null }>("select email, role from public.profiles")
       return rows
     })
     expect(rows).toEqual([{ email: "user@example.com", role: null }])
@@ -210,10 +203,7 @@ describe("signed-in user without administrator access", () => {
 
   it("cannot give themselves administrator access", async () => {
     const updated = await asRole(db, "authenticated", USER(f), async (tx) => {
-      const result = await tx.query(
-        "update public.profiles set role = 'super_admin' where id = $1",
-        [f.userId],
-      )
+      const result = await tx.query("update public.profiles set role = 'super_admin' where id = $1", [f.userId])
       return result.affectedRows
     })
     expect(updated).toBe(0)
@@ -297,9 +287,7 @@ describe("super administrator", () => {
     })
     expect(affected).toBe(1)
     await expect(
-      asRole(db, "authenticated", ADMIN(f), (tx) =>
-        tx.query("update public.submissions set site_id = $1", [f.siteA2]),
-      ),
+      asRole(db, "authenticated", ADMIN(f), (tx) => tx.query("update public.submissions set site_id = $1", [f.siteA2])),
     ).rejects.toMatchObject({ code: "42501" })
     await expect(
       asRole(db, "authenticated", ADMIN(f), (tx) => tx.query("update public.submission_answers set value = '1'")),
@@ -308,16 +296,12 @@ describe("super administrator", () => {
 
   it("can only revoke personal links, not rewrite them", async () => {
     const affected = await asRole(db, "authenticated", ADMIN(f), async (tx) => {
-      const r = await tx.query("update public.form_access_tokens set revoked_at = now(), revoked_by = $1", [
-        f.adminId,
-      ])
+      const r = await tx.query("update public.form_access_tokens set revoked_at = now(), revoked_by = $1", [f.adminId])
       return r.affectedRows
     })
     expect(affected).toBe(1)
     await expect(
-      asRole(db, "authenticated", ADMIN(f), (tx) =>
-        tx.query("update public.form_access_tokens set use_count = 99"),
-      ),
+      asRole(db, "authenticated", ADMIN(f), (tx) => tx.query("update public.form_access_tokens set use_count = 99")),
     ).rejects.toMatchObject({ code: "42501" })
   })
 

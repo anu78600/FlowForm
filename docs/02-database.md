@@ -702,6 +702,17 @@ The same steps are the **recovery procedure** if the administrator account is ev
 
 `is_admin()`, `assert_admin()`, `bootstrap_super_admin(email)`, `write_audit(…)` (SECURITY DEFINER), `check_rate_limit(key, max_hits, window_seconds)`, `new_reference_code()`, `touch_updated_at()`, and the guard and audit trigger functions.
 
+### 7.4 Functions built in Phase 1
+
+| Function | Who can call it | Purpose |
+|---|---|---|
+| `public.current_admin_status()` | `authenticated` | Returns the caller's own access: `is_admin`, `role`, `is_active`, `mfa_required`, `aal`, `email`, `full_name`. A signed-in user who isn't an administrator can't read `app_settings`, so this is how the app tells "needs two-factor sign-in" apart from "no access". |
+| `public.log_admin_event(action, entity_type, entity_id, summary, details)` | `authenticated` (administrators only, checked inside) | Records an event that isn't a row change, such as an export. |
+| `public.record_auth_event(action, email, user_id, ip, user_agent, request_id, details)` | `service_role` only | Records sign-in, sign-out, failed sign-in and password events. Accepts a fixed list of `auth.*` actions. Called by the server with the secret key, because a failed sign-in has no session. |
+| `private.is_admin()` | `authenticated`, `service_role` | True for an active super administrator; when "Require MFA" is on, only with a two-factor (`aal2`) session. |
+
+Audit entries capture the client IP, user agent and request ID from headers the server forwards on every database request (`x-formflow-client-ip`, `x-formflow-user-agent`, `x-request-id`), read in SQL through PostgREST's `request.headers` setting.
+
 ---
 
 ## 8. The submission transaction (outline)
@@ -781,11 +792,11 @@ Phase 1 creates migrations 01–08. Later phases add the functions they need.
 | File | Contents | Phase |
 |---|---|---|
 | `…_01_extensions_and_types.sql` | Extensions, enums, `private` schema, `touch_updated_at` | 1 |
-| `…_02_identity_and_settings.sql` | `profiles`, `app_settings` (with its row), auth trigger, role guard, `is_admin`, `assert_admin`, `bootstrap_super_admin` | 1 |
-| `…_03_forms.sql` | Categories, forms, versions, questions, options, immutability triggers | 1 |
-| `…_04_master_data.sql` | Sites, respondents, assignments, cycles, periods and the period-state view, `form_sites`, access tokens | 1 |
+| `…_02_identity_and_settings.sql` | `profiles`, `app_settings` (with its row), auth-user sync triggers, role guard (protects the last active super administrator), `is_admin`, `admin_mfa_required`, `assert_admin`, `current_admin_status()`, `bootstrap_super_admin` | 1 |
+| `…_03_master_data.sql` | Sites, respondents, assignments, cycles, periods and the `reporting_period_states` view (`period_state` enum) | 1 |
+| `…_04_forms.sql` | Categories (with the five defaults), forms, versions, questions, options, immutability triggers, `form_sites`, access tokens | 1 |
 | `…_05_submissions.sql` | Submissions, answers, files, revisions, constraints, indexes | 1 |
-| `…_06_audit.sql` | `audit_logs`, append-only trigger, `write_audit`, row-change audit triggers | 1 |
+| `…_06_audit.sql` | `audit_logs`, append-only trigger, `write_audit`, row-change audit triggers (secret columns stored as `"[redacted]"`, noise columns such as `last_used_at` ignored), `log_admin_event`, `record_auth_event` | 1 |
 | `…_07_security.sql` | Enable RLS, policies, grants and revokes, default privileges | 1 |
 | `…_08_storage.sql` | Buckets and storage policies | 1 |
 | `…_09_form_functions.sql` | Builder and versioning functions | 2 |
@@ -794,4 +805,6 @@ Phase 1 creates migrations 01–08. Later phases add the functions they need.
 | `…_12_response_functions.sql` | Correction, move and status functions | 5 |
 | `…_13_analytics.sql` | Analytics and dashboard functions | 6 |
 
-`supabase/seed.sql` holds **development data only**, such as a few categories. It never runs in production, and no production component ever reads hardcoded data.
+`supabase/seed.sql` holds **development data only** (empty in Phase 1; sample sites and periods arrive in Phase 3). It is loaded only by `supabase db reset` on a local stack, never in production, and no production component ever reads hardcoded data. The form categories are created by migration 04, not the seed.
+
+The migrations are tested offline: `npm run test:db` applies all of them to an in-process PostgreSQL (PGlite) with a small Supabase shim (`auth.users`, `auth.uid()`, roles, `storage`), then checks the RLS matrix, grants, integrity rules and audit capture. No Docker or Supabase project is needed.

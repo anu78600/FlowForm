@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import type { PGlite } from "@electric-sql/pglite"
 
-import { createTestDatabase, migrationFiles } from "./harness"
+import { createTestDatabase, migrationFiles } from "./harness.mts"
 
 let db: PGlite
 

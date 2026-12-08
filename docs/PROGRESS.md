@@ -3,7 +3,7 @@
 > Updated at the end of every phase. An item is ticked only when it works and has been verified, not when it has merely been written.
 > `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-**Last updated:** 8 Dec 2026 · **Current phase:** 0, awaiting your approval
+**Last updated:** 8 Dec 2026 · **Current phase:** 1. Step 1a (offline foundation) is done; step 1b starts when the Supabase project exists.
 
 ---
 
@@ -14,21 +14,30 @@
 - [x] Folder structure and conventions ([03](03-folder-structure.md))
 - [x] Design system with measured colour tokens and wireframes ([04](04-design-system.md)), plus a visual preview ([design-preview.html](design-preview.html))
 - [x] Development plan, credentials and decisions list ([05](05-development-plan.md))
-- [ ] **Your approval and answers to the decisions list** ([05 §5](05-development-plan.md#5-decisions-needed-from-you))
+- [x] **Your approval and answers to the decisions list** ([05 §5](05-development-plan.md#5-decisions-needed-from-you)): approved; the 10 decisions use the recommended defaults (see the decision log)
 
 ## Phase 1: Foundation
-- [ ] Next.js 16.5 scaffold, tooling, design tokens, base components
-- [ ] Supabase dev project, with migrations 01–08 applied
-- [ ] Generated database types
-- [ ] Sign in, sign out, password reset
+Step 1a, offline foundation (verified without credentials):
+- [x] Next.js 16.5 scaffold, tooling (ESLint, Prettier, Vitest), design tokens, base components. Verified: `npm run check` passes, screens reviewed at desktop and phone sizes
+- [x] Migrations 01–08 written and applied to an in-process PostgreSQL (PGlite): 170 database tests pass
+- [x] RLS matrix tests pass (anon, signed-in non-admin, admin with and without MFA, service role)
+- [x] Generated database types (offline generator; regenerate with `npm run db:types` after linking)
+- [x] Admin shell with every module: sidebar (collapsible, phone slide-over), top bar, breadcrumbs, real empty states
+- [x] `proxy.ts`: request IDs, session refresh, 503 for `/admin` in a production build without a database, preview mode only under `next dev`
+- [x] Security headers (HSTS, nosniff, frame denial, referrer and permissions policies, baseline CSP)
+- [x] Check that no secret key appears in client bundles (`npm run check:bundle`, also with fake secret values set)
+- [x] GitHub repository (`anu78600/FlowForm`), pushed
+
+Written and building; end-to-end verification needs the Supabase project (step 1b):
+- [~] Sign in, sign out, password reset (`/login`, `/login/forgot`, `/login/reset`, `/auth/confirm`)
+- [~] `requireAdmin()` against real sessions, and the super-admin bootstrap procedure (the bootstrap function itself is tested in PGlite)
+- [~] Settings: organisation, regional, security (form and validation done; saving needs the database)
+- [~] Audit logging (triggers and functions tested in PGlite) and the basic audit-log list (shows real entries once connected)
+
+Step 1b, Connect Supabase:
+- [ ] Supabase dev project created, migrations pushed, super administrator created
 - [ ] MFA enrolment, challenge and the "Require MFA" switch
-- [ ] `proxy.ts`, `requireAdmin()` and the super-admin bootstrap procedure
-- [ ] Admin shell with every module (real empty states)
-- [ ] Settings: organisation, regional, security
-- [ ] Audit logging and a basic audit-log list
-- [ ] RLS matrix tests pass
-- [ ] Check that no secret key appears in client bundles
-- [ ] GitHub repository and Vercel preview deployment
+- [ ] Vercel project with a preview deployment
 
 ## Phase 2: Form builder
 - [ ] Question-type registry (16 types)
@@ -96,6 +105,10 @@
 ## Decision log
 | Date | Decision | Status |
 |---|---|---|
-| 8 Dec 2026 | Architecture proposal v1 written | Awaiting approval |
-| 8 Dec 2026 | Stack pinned: Next.js 16.5.1, React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5, Supabase JS 2.120.0 | Proposed |
-| 8 Dec 2026 | Phase 3 and Phase 4 swapped (master data before the respondent experience) | Proposed |
+| 8 Dec 2026 | Architecture proposal v1 written | Approved |
+| 8 Dec 2026 | Stack installed: Next.js 16.5.1, React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.3, supabase-js 2.120.0, @supabase/ssr 0.12.7, Zod 4.6.7 | Done |
+| 8 Dec 2026 | Phase 3 and Phase 4 swapped (master data before the respondent experience) | Agreed |
+| 8 Dec 2026 | Proposal approved ("first you design the app"). Supabase, Vercel and GitHub are set up by you later, so Phase 1 is split into 1a (offline) and 1b (Connect Supabase) | Agreed |
+| 8 Dec 2026 | Decisions 1–10 use the recommended defaults: restricted personal links; cumulative % progress; contract-value weights; Monday–Sunday weeks, due Sunday 23:59, late until Tuesday 12:00; Asia/Kolkata, en-IN, +91; links shared by WhatsApp export; English interface; Supabase Pro and Vercel Pro for production; TOTP MFA; dark mode deferred | Assumed, change any time |
+| 8 Dec 2026 | Database tests run offline on PGlite (no Docker or Supabase project needed) | Done |
+| 8 Dec 2026 | Code lives at github.com/anu78600/FlowForm; changes are committed and pushed to `main` automatically | Agreed |

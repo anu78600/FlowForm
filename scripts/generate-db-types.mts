@@ -190,9 +190,7 @@ function emitRelation(name: string, kind: "r" | "v") {
           continue
         }
         const optional = variant === "Update" || c.nullable || c.has_default || c.identity === "d"
-        lines.push(
-          `${indent(5)}${c.column_name}${optional ? "?" : ""}: ${columnType(c)}${c.nullable ? " | null" : ""}`,
-        )
+        lines.push(`${indent(5)}${c.column_name}${optional ? "?" : ""}: ${columnType(c)}${c.nullable ? " | null" : ""}`)
       }
       lines.push(`${indent(4)}}`)
     }
@@ -281,4 +279,6 @@ for (const e of enumRows) {
 lines.push(`${indent(2)}},`, `${indent(1)}},`, "} as const", "")
 
 writeFileSync(outFile, lines.join("\n"))
-console.log(`Wrote ${outFile} (${tables.length} tables and views, ${functions.length} functions, ${enumRows.length} enums)`)
+console.log(
+  `Wrote ${outFile} (${tables.length} tables and views, ${functions.length} functions, ${enumRows.length} enums)`,
+)
