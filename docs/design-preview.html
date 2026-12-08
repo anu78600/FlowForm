@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormFlow design preview</title>
+<meta name="claude:search" content="A visual style sheet for a form and reporting web app: an admin overview dashboard mock-up, a mobile reporting form mock-up, colour swatches with measured contrast, a type scale, buttons, inputs and status badges. Resembles a product design review board or UI style tile used for sign-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a design sign-off sheet for an enterprise reporting product
+   IDEA a printed style tile with screen proofs pinned up for review
+   PICTURE the admin Overview drawn as a working screen, then the phone report form
+   COLOUR canvas #f6f7f9, white surfaces, navy ink #0f172a, one restrained blue #1b64be
+   TYPE Inter 600 for headings and figures, Inter 400 for text
+   LAYOUT laptop: title, full-width desktop proof, then phone beside components, then tokens; phone: all stacked */
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--muted:#f1f3f6;--border:#e3e7ed;--input:#858fa0;--ink:#0f172a;--ink2:#475569;--ink3:#5f6b7d;--pri:#1b64be;--prih:#1757ac;--acc:#eaf2fd;--ring:#338ced;--c1:#257de0;--grid:#e8ebf0;--axis:#c2c8d1;--de:#c5ccd6;--good:#0aac23;--warnS:#fbb315}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:600}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 4px;font-weight:600}
+.lede{color:var(--ink2);margin:0;max-width:70ch}
+.note{color:var(--ink3);font-size:13px;margin:10px 0 0}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* desktop proof */
+.proof{container-type:inline-size;margin-top:24px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 12px 32px rgb(15 23 42/.08);overflow:hidden}
+.chrome{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);background:#fbfbfc}
+.chrome b{width:10px;height:10px;border-radius:50%;background:#dfe3e9}
+.chrome em{font-style:normal;font-size:12px;color:var(--ink3);margin-left:10px;background:var(--muted);padding:2px 10px;border-radius:6px}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);background:var(--bg)}
+.side{background:var(--card);border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;padding:4px 8px 12px}
+.mark{width:22px;height:22px;border-radius:6px;background:var(--pri);display:grid;place-items:center;color:#fff}
+.side a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--ink2);font-size:14px;text-decoration:none}
+.side a.on{background:var(--acc);color:var(--prih);font-weight:500}
+.grp{font-size:12px;color:var(--ink3);margin:12px 8px 4px;font-weight:500}
+.main{padding:20px 24px 24px;display:grid;gap:16px}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.ph h3{font-size:20px;line-height:28px;margin:0;font-weight:600}
+.ph p{margin:0;color:var(--ink3);font-size:13px}
+.flt{display:flex;gap:8px;flex-wrap:wrap}
+.sel{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--input);border-radius:6px;background:var(--card);font:inherit;font-size:14px;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;box-shadow:0 1px 2px rgb(15 23 42/.05)}
+.card h4{margin:0;font-size:14px;font-weight:600}
+.sub{margin:2px 0 0;font-size:12px;color:var(--ink3)}
+.r1{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.big{font-size:48px;line-height:52px;font-weight:600;letter-spacing:-.02em;margin:10px 0 12px}
+.seg{display:flex;gap:2px;height:28px}
+.seg span{border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpi{padding:16px 18px}
+.kpi p{margin:0;font-size:13px;color:var(--ink3)}
+.kpi strong{display:block;font-size:28px;line-height:32px;font-weight:600;margin:6px 0 4px;letter-spacing:-.01em}
+.kpi small{font-size:12px;color:var(--ink3)}
+.up{color:#006c10;font-weight:500}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fig{position:relative;height:220px;margin-top:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gl{stroke:var(--grid);stroke-width:1}.tk{font-size:12px;fill:var(--ink3)}.ln{fill:none;stroke:var(--c1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ar{fill:var(--c1);opacity:.1}.dot{fill:var(--c1);stroke:#fff;stroke-width:2}.lb{font-size:13px;font-weight:600;fill:var(--ink)}
+.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;align-items:end;height:188px;margin-top:12px;border-bottom:1px solid var(--axis)}
+.hist i{display:block;background:var(--c1);border-radius:4px 4px 0 0;position:relative}
+.hist i b{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:var(--ink);padding-bottom:2px}
+.hx{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--ink3);padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px}
+.mtr{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.mtr span{width:72px;height:6px;border-radius:3px;background:#dce9fb;overflow:hidden;display:inline-block}
+.mtr span i{display:block;height:100%;background:var(--c1);border-radius:3px}
+.bdg{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.ok{background:#e9f7ec;color:#006c10}.wn{background:#fff5df;color:#7a4a00}.bd{background:#fdecec;color:#b42318}.nt{background:#eef1f5;color:#334155}.pr{background:var(--acc);color:var(--prih)}
+.bdg .i{width:14px;height:14px}
+@container (max-width:900px){.app{grid-template-columns:64px minmax(0,1fr)}.side .t,.grp,.brand .t{display:none}.side a{justify-content:center}.brand{justify-content:center}.r1{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:640px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.main{padding:16px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.r2{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--border)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 12px}.stack td::before{content:attr(data-l);color:var(--ink3);font-size:12px}.num{text-align:right}}
+/* phone + components */
+.duo{display:grid;grid-template-columns:380px minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.phone{width:100%;max-width:380px;border:10px solid #1e2430;border-radius:36px;background:var(--bg);overflow:hidden;box-shadow:0 12px 32px rgb(15 23 42/.12)}
+.ph-h{background:var(--card);padding:16px;border-bottom:1px solid var(--border)}
+.ph-h .t{display:flex;gap:10px;align-items:center;font-weight:600;font-size:17px}
+.ph-h p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.pb{padding:16px;display:grid;gap:14px}
+.fld label,.lbl{display:block;font-size:16px;font-weight:600;margin-bottom:6px}
+.req{font-size:13px;font-weight:500;color:var(--ink3);margin-left:6px}
+.inp{display:flex;align-items:center;justify-content:space-between;height:48px;border:1px solid var(--input);border-radius:6px;background:var(--card);padding:0 14px;font-size:16px}
+.help{font-size:14px;color:var(--ink3);margin-top:6px}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;display:grid;gap:14px}
+.sec h5{margin:0;font-size:15px;font-weight:600;color:var(--ink2)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+.box{width:20px;height:20px;border:1.5px solid var(--input);border-radius:4px;display:grid;place-items:center;flex:none}
+.box.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.up-t{display:flex;gap:8px}.up-t span{width:64px;height:64px;border-radius:6px;background:linear-gradient(135deg,#cfd8e3,#a9b6c6)}.up-t em{width:64px;height:64px;border:1.5px dashed var(--input);border-radius:6px;display:grid;place-items:center;color:var(--ink3);font-style:normal;font-size:24px}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:12px 16px 16px}
+.bar p{margin:0 0 8px;font-size:14px;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;font:inherit;font-size:14px;font-weight:500;border:1px solid transparent;cursor:pointer}
+.btn.lg{height:48px;width:100%;font-size:16px}
+.b1{background:var(--pri);color:#fff}.b1:hover{background:var(--prih)}
+.b2{background:var(--muted);color:var(--ink)}.b3{background:var(--card);border-color:var(--input);color:var(--ink)}.b4{background:transparent;color:var(--ink2)}.b5{background:#c0262d;color:#fff}
+.btn:focus-visible,.sel:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.cmp{display:grid;gap:28px}
+.cmp h3{font-size:16px;margin:0 0 12px;font-weight:600}
+.rowb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.aI{border:1px solid var(--input);border-radius:6px;height:36px;display:flex;align-items:center;padding:0 12px;background:var(--card);font-size:14px}
+.aI.f{outline:2px solid var(--ring);outline-offset:2px}.aI.e{border-color:#b42318}
+.fl{font-size:14px;font-weight:500;margin-bottom:6px;display:block}
+.err{display:flex;gap:6px;align-items:center;color:#b42318;font-size:13px;margin-top:6px}
+.ml{display:grid;gap:10px}
+.ml div{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.ml em{font-style:normal}.ml span{height:8px;border-radius:4px;background:#dce9fb;overflow:hidden}.ml span i{display:block;height:100%;background:var(--c1);border-radius:4px}
+.ml b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* tokens and type */
+.tok{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5em,1fr));gap:12px;margin-top:16px}
+.tk2{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tk2 div{height:56px;border-bottom:1px solid var(--border)}
+.tk2 p{margin:0;padding:8px 12px 10px;font-size:13px;line-height:1.4}
+.tk2 code{font-size:12px;color:var(--ink3)}
+.pal{display:flex;gap:2px;margin-top:16px;flex-wrap:wrap}
+.pal span{flex:1 1 60px;height:44px;border-radius:4px;display:flex;align-items:flex-end;padding:4px 6px;font-size:11px;color:#fff;font-weight:600}
+.typ{display:grid;gap:14px;margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px}
+.typ div{display:grid;grid-template-columns:11em minmax(0,1fr);gap:16px;align-items:baseline}
+.typ small{color:var(--ink3);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:900px){.duo,.two{grid-template-columns:minmax(0,1fr)}.phone{margin-inline:auto}}
+@media(max-width:520px){.typ div{grid-template-columns:minmax(0,1fr);gap:2px}.ml div{grid-template-columns:7.5em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.btn,.sel{transition:background-color .15s ease-out}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></symbol>
+<symbol id="inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="cog" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+<symbol id="dashed" viewBox="0 0 24 24"><path d="M10.1 2.18a10 10 0 0 1 3.8 0M17.6 3.71a10 10 0 0 1 2.69 2.7M21.82 10.1a10 10 0 0 1 0 3.8M20.29 17.6a10 10 0 0 1-2.7 2.69M13.9 21.82a10 10 0 0 1-3.8 0M6.4 20.29a10 10 0 0 1-2.69-2.7M2.18 13.9a10 10 0 0 1 0-3.8M3.71 6.4a10 10 0 0 1 2.7-2.69"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M12 20h9M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.8v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<header class="band" style="padding-bottom:0">
+<div class="wrap">
+<h1>FormFlow design preview</h1>
+<p class="lede">The proposed light theme, shown on the two screens that matter most: the administrator's Overview and a site in-charge's weekly report on a phone. Every colour pairing below was measured for WCAG AA contrast.</p>
+<p class="note">Sample names, sites and figures, for illustration only. Source of truth: docs/04-design-system.md.</p>
+
+<div class="proof" aria-label="Admin overview mock-up">
+<div class="chrome"><b></b><b></b><b></b><em>/admin</em></div>
+<div class="app">
+<nav class="side" aria-label="Mock navigation">
+<div class="brand"><span class="mark"><svg class="i" style="width:14px;height:14px"><use href="#list"/></svg></span><span class="t">FormFlow</span></div>
+<a class="on"><svg class="i"><use href="#dash"/></svg><span class="t">Overview</span></a>
+<p class="grp">Forms</p>
+<a><svg class="i"><use href="#file"/></svg><span class="t">Forms</span></a>
+<a><svg class="i"><use href="#plus"/></svg><span class="t">Create form</span></a>
+<p class="grp">Collection</p>
+<a><svg class="i"><use href="#inbox"/></svg><span class="t">Responses</span></a>
+<a><svg class="i"><use href="#cal"/></svg><span class="t">Reporting periods</span></a>
+<a><svg class="i"><use href="#chart"/></svg><span class="t">Analytics</span></a>
+<p class="grp">Directory</p>
+<a><svg class="i"><use href="#pin"/></svg><span class="t">Sites &amp; locations</span></a>
+<a><svg class="i"><use href="#users"/></svg><span class="t">Users &amp; access</span></a>
+<p class="grp">System</p>
+<a><svg class="i"><use href="#list"/></svg><span class="t">Audit logs</span></a>
+<a><svg class="i"><use href="#cog"/></svg><span class="t">Settings</span></a>
+</nav>
+<div class="main">
+<div class="ph">
+<div><h3>Overview</h3><p>Week 12, 22–28 Feb 2027 · open until Sun 28 Feb, 11:59 PM</p></div>
+<div class="flt"><button class="sel" type="button">Weekly site progress <svg class="i"><use href="#down"/></svg></button><button class="sel" type="button">Week 12 <svg class="i"><use href="#down"/></svg></button></div>
+</div>
+<div class="r1">
+<section class="card">
+<h4>Reporting completion</h4>
+<p class="sub">Sites that have reported this week</p>
+<div class="big">62%</div>
+<div class="seg" role="img" aria-label="149 on time, 12 late, 99 pending of 260 sites">
+<span style="width:57.3%;background:var(--good)">149</span><span style="width:4.6%;background:var(--warnS)"></span><span style="width:38.1%;background:var(--de);color:var(--ink)">99</span>
+</div>
+<div class="leg"><span><svg class="i" style="color:#006c10"><use href="#ok"/></svg>On time 149</span><span><svg class="i" style="color:#7a4a00"><use href="#clock"/></svg>Late 12</span><span><svg class="i"><use href="#dashed"/></svg>Pending 99</span></div>
+<p class="sub" style="margin-top:12px">161 of 260 sites · 4 days left</p>
+</section>
+<div class="kpis">
+<div class="card kpi"><p>Questionnaires</p><strong>12</strong><small>3 categories</small></div>
+<div class="card kpi"><p>Published</p><strong>5</strong><small>2 drafts, 5 archived</small></div>
+<div class="card kpi"><p>Total responses</p><strong>2,731</strong><small><span class="up">+174</span> this week</small></div>
+<div class="card kpi"><p>Registered sites</p><strong>260</strong><small>All active</small></div>
+<div class="card kpi"><p>Active periods</p><strong>1</strong><small>Week 12 closes Sun</small></div>
+<div class="card kpi"><p>Average progress</p><strong>47.8%</strong><small><span class="up">+1.9 pts</span> · simple, 161 sites</small></div>
+</div>
+</div>
+<div class="r2">
+<section class="card"><h4>Completion has stayed at 80% or more since week 5</h4><p class="sub">Final completion by week, weeks 1–11</p><div class="fig" id="line"><svg role="img" aria-label="Line chart of weekly completion, from 71% in week 1 to 86% in week 11"></svg></div></section>
+<section class="card"><h4>Most sites are 30–70% complete</h4><p class="sub">161 reporting sites, by overall progress</p>
+<div class="hist" id="hist"></div><div class="hx"><span>0%</span><span>50%</span><span>100%</span></div></section>
+</div>
+<section class="card" style="padding:0">
+<div style="padding:16px 20px 4px"><h4>Recent submissions</h4></div>
+<table class="stack"><thead><tr><th>Site</th><th>In-charge</th><th class="num">Progress</th><th>Status</th><th class="num">Submitted</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap duo">
+<div class="phone" aria-label="Respondent form mock-up">
+<div class="ph-h"><div class="t"><span class="mark"><svg class="i" style="width:14px;height:14px"><use href="#list"/></svg></span>Weekly site progress</div><p>Anil Mehta · Week 12, 22–28 Feb<br>Due Sun 28 Feb, 11:59 PM</p></div>
+<div class="pb">
+<div class="fld"><span class="lbl">Site<span class="req">Required</span></span><div class="inp"><span><span class="code">A2</span> · Sector 21 Tower C</span><svg class="i"><use href="#down"/></svg></div><p class="help">2 of your 4 sites still to report</p></div>
+<div class="sec"><h5>Progress</h5>
+<div class="fld"><span class="lbl">Overall progress (%)<span class="req">Required</span></span><div class="inp"><span>58</span><span style="color:var(--ink3)">%</span></div><p class="help">Cumulative, 0–100</p></div>
+<div class="fld"><span class="lbl">Workers on site today<span class="req">Required</span></span><div class="inp"><span>41</span></div></div></div>
+<div class="sec"><h5>Issues this week</h5>
+<div class="chk"><span class="box on"><svg class="i" style="width:14px;height:14px;stroke-width:3"><use href="#check"/></svg></span>Material delay</div>
+<div class="chk"><span class="box"></span>Labour shortage</div>
+<div class="chk"><span class="box"></span>Approvals pending</div></div>
+<div class="sec"><h5>Site photos</h5><div class="up-t"><span></span><span></span><em>+</em></div><p class="help" style="margin:0">2 photos, 0.8 MB after resizing</p></div>
+</div>
+<div class="bar"><p>9 of 12 required answered</p><button class="btn b1 lg" type="button">Review and submit</button></div>
+</div>
+
+<div class="cmp">
+<div><h2>Respondent form</h2><p class="lede">One column, 48 px controls and 16 px text, so it is readable outdoors and zoom-free on iPhone. The in-charge sees only their own sites, and the review step repeats the site and week in large type before anything is sent.</p></div>
+<div><h3>Buttons</h3><div class="rowb"><button class="btn b1" type="button">Publish version 3</button><button class="btn b2" type="button">Preview</button><button class="btn b3" type="button">Export</button><button class="btn b4" type="button">Cancel</button><button class="btn b5" type="button">Revoke link</button></div></div>
+<div><h3>Fields</h3><div class="fgrid">
+<div><span class="fl">Site ID</span><div class="aI"><span class="code">A3</span></div></div>
+<div><span class="fl">Focused</span><div class="aI f">Sector 21 Tower B</div></div>
+<div><span class="fl">Overall progress (%)</span><div class="aI e">450</div><p class="err"><svg class="i"><use href="#alert"/></svg>Enter a value from 0 to 100</p></div>
+</div></div>
+<div><h3>Status badges: always an icon and a word</h3><div class="rowb" id="badges"></div></div>
+<div><h3>Reporting by in-charge</h3><div class="ml" id="ml"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="background:var(--card);border-top:1px solid var(--border)">
+<div class="wrap two">
+<div><h2>Colour tokens</h2><p class="lede">Text clears 4.5:1, and control borders clear 3:1 against both white and the canvas.</p><div class="tok" id="tok"></div></div>
+<div><h2>Type and chart colours</h2><p class="lede">Inter throughout. Headings stay modest, and the hero figure is the only large number on a screen.</p>
+<div class="typ">
+<div><small>Hero figure 48</small><span style="font-size:48px;line-height:1;font-weight:600;letter-spacing:-.02em">62%</span></div>
+<div><small>KPI value 28</small><span style="font-size:28px;font-weight:600">2,731</span></div>
+<div><small>Page title 20</small><span style="font-size:20px;font-weight:600">Responses</span></div>
+<div><small>Card title 14</small><span style="font-size:14px;font-weight:600">Recent submissions</span></div>
+<div><small>Body 14 (admin)</small><span style="font-size:14px">Anil Mehta submitted A3 for Week 12.</span></div>
+<div><small>Respondent 16</small><span style="font-size:16px">Workers on site today</span></div>
+<div><small>Caption 12</small><span style="font-size:12px;color:var(--ink3)">Simple average · 161 of 260 sites</span></div>
+</div>
+<p class="note">Categorical chart order (validated for colour-blind readers, light theme)</p>
+<div class="pal" id="pal"></div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pts=[71,76,79,74,81,83,80,85,84,88,86];
+const s=document.querySelector('#line svg');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+const m={l:38,r:44,t:10,b:26},x=i=>m.l+i*(W-m.l-m.r)/(pts.length-1),y=v=>m.t+(100-v)*(H-m.t-m.b)/40;
+let g='';for(const t of [60,70,80,90,100])g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${m.l-8}" y="${y(t)+4}" text-anchor="end">${t}%</text>`;
+const step=W<520?2:1;pts.forEach((v,i)=>{if(i%step===0)g+=`<text class="tk" x="${x(i)}" y="${H-6}" text-anchor="middle">W${i+1}</text>`});
+const d=pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+const lx=x(pts.length-1),ly=y(pts[pts.length-1]);
+s.innerHTML=g+`<path class="ar" d="${d}L${lx},${y(60)}L${m.l},${y(60)}Z"/><path class="ln" d="${d}"/><circle class="dot" cx="${lx}" cy="${ly}" r="4.5"/><text class="lb" x="${lx+9}" y="${ly+4}">86%</text>`;};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+
+const bins=[7,11,16,23,29,27,20,13,9,6],mx=Math.max(...bins);
+document.getElementById('hist').innerHTML=bins.map((n,i)=>`<i style="height:${(n/mx*88).toFixed(1)}%" title="${i*10}–${i*10+10}%: ${n} sites">${n===mx?`<b>${n}</b>`:''}</i>`).join('');
+
+const rows=[['A3','Sector 21 Tower B','Anil Mehta',45,'ok','On time','10:42 AM'],['A6','Riverside Phase 2','Kavita Rao',72,'ok','On time','10:15 AM'],['A8','Metro Depot Block C','Deepak Joshi',38,'ok','On time','9:58 AM'],['A1','Sector 21 Tower A','Anil Mehta',51,'ok','On time','9:31 AM'],['A5','Riverside Phase 1','Kavita Rao',66,'ok','On time','Yesterday']];
+document.getElementById('rows').innerHTML=rows.map(r=>`<tr><td data-l="Site"><span><span class="code">${esc(r[0])}</span> · ${esc(r[1])}</span></td><td data-l="In-charge">${esc(r[2])}</td><td class="num" data-l="Progress"><span class="mtr"><span><i style="width:${r[3]}%"></i></span>${r[3]}%</span></td><td data-l="Status"><span class="bdg ${r[4]}"><svg class="i"><use href="#ok"/></svg>${esc(r[5])}</span></td><td class="num" data-l="Submitted">${esc(r[6])}</td></tr>`).join('');
+
+const badges=[['nt','pen','Draft'],['ok','ok','Published'],['wn','lock','Closed'],['pr','cal','Open'],['wn','clock','Late window'],['ok','ok','On time'],['wn','clock','Late'],['nt','dashed','Pending'],['bd','alert','Missing'],['bd','flag','Flagged']];
+document.getElementById('badges').innerHTML=badges.map(b=>`<span class="bdg ${b[0]}"><svg class="i"><use href="#${b[1]}"/></svg>${esc(b[2])}</span>`).join('');
+
+const ml=[['Anil Mehta',2,4],['Kavita Rao',2,2],['Deepak Joshi',1,2],['Priya Nair',5,7],['Vikram Singh',3,6]];
+document.getElementById('ml').innerHTML=ml.map(p=>`<div><em>${esc(p[0])}</em><span><i style="width:${(p[1]/p[2]*100).toFixed(0)}%"></i></span><b>${p[1]} of ${p[2]}</b></div>`).join('');
+
+const tok=[['Canvas','#f6f7f9','background'],['Surface','#ffffff','cards, tables'],['Border','#e3e7ed','dividers'],['Control border','#858fa0','3.26:1 on white'],['Ink','#0f172a','17.85:1'],['Secondary text','#475569','7.58:1'],['Muted text','#5f6b7d','5.04:1 on canvas'],['Primary','#1b64be','white text 5.81:1'],['Primary hover','#1757ac','white text 7.01:1'],['Accent','#eaf2fd','selected nav'],['Focus ring','#338ced','2 px, 2 px offset'],['Destructive','#c0262d','white text 5.90:1']];
+document.getElementById('tok').innerHTML=tok.map(t=>`<div class="tk2"><div style="background:${t[1]}"></div><p><b>${esc(t[0])}</b><br><code>${t[1]}</code> · ${esc(t[2])}</p></div>`).join('');
+
+const pal=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+document.getElementById('pal').innerHTML=pal.map((c,i)=>`<span style="background:${c};color:${i===3?'#0b0b0b':'#fff'}">${i+1}</span>`).join('');
+}
+</script>
+</body>
+</html>

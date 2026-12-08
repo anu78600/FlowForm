@@ -1,0 +1,54 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files: secrets live in .env.local and are never committed.
+# .env.example lists every variable without values.
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# supabase CLI cache (project ref, versions) and local stack data
+supabase/.temp/
+supabase/.branches/
+
+# claude code: personal settings stay on this machine
+.claude/settings.local.json
+
+# editors and OS
+Thumbs.db
+*.swp
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
