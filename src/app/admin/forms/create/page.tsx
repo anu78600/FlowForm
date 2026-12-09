@@ -1,11 +1,13 @@
-import { FilePlus2 } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { ModulePending } from "@/components/feedback/module-pending"
 import { CardSkeleton } from "@/components/feedback/skeletons"
 import { PageHeader } from "@/components/layout/page-header"
 import { requireAdmin } from "@/server/auth"
+import { getAppUrl } from "@/server/env"
+import { listCategories } from "@/server/queries/forms"
+
+import { CreateForm } from "./create-form"
 
 export const metadata: Metadata = { title: "Create form" }
 
@@ -14,9 +16,9 @@ export default function CreateFormPage() {
     <>
       <PageHeader
         title="Create form"
-        description="Name the form, choose a category, then build it question by question."
+        description="Give the form a title and a link name. You'll add its questions next."
       />
-      <Suspense fallback={<CardSkeleton />}>
+      <Suspense fallback={<CardSkeleton rows={6} />}>
         <CreateFormContent />
       </Suspense>
     </>
@@ -24,16 +26,13 @@ export default function CreateFormPage() {
 }
 
 async function CreateFormContent() {
-  await requireAdmin()
+  const admin = await requireAdmin()
+  const categories = admin.status === "admin" ? await listCategories(admin) : []
   return (
-    <ModulePending
-      icon={FilePlus2}
-      emptyTitle="The form builder isn't built yet"
-      noun={["form", "forms"]}
-      existing={null}
-      description="You'll drag in questions, set validation and conditional logic, preview on a phone frame, and publish when it's ready."
-      phase={3}
-      phaseText="Creating forms arrives with the form builder"
+    <CreateForm
+      categories={categories}
+      linkPrefix={`${new URL(getAppUrl()).host}/forms/`}
+      preview={admin.status === "preview"}
     />
   )
 }

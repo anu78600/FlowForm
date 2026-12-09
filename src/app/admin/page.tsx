@@ -34,10 +34,10 @@ function firstFormSteps(p: SetupProgress | null, count: Count): ChecklistStep[] 
   return [
     {
       title: "Create a form",
-      detail: "Start from a blank form or a template, with any of the question types you need.",
+      detail: "Give it a title and a link name. Forms start blank for now; templates arrive in Phase 4.",
       href: "/admin/forms/create",
       status: p && { done: p.forms > 0, summary: count(p.forms, "form", "forms") },
-      phase: 3,
+      phase: null,
     },
     {
       title: "Publish it",

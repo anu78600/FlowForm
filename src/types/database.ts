@@ -1191,9 +1191,26 @@ export type Database = {
         }
         Returns: Json
       }
+      get_form_overview: {
+        Args: {
+          p_form_id: string
+        }
+        Returns: Json
+      }
       get_form_version: {
         Args: {
           p_version_id: string
+        }
+        Returns: Json
+      }
+      list_forms: {
+        Args: {
+          p_search?: string
+          p_status?: Database["public"]["Enums"]["form_status"]
+          p_category_id?: string
+          p_sort?: string
+          p_limit?: number
+          p_offset?: number
         }
         Returns: Json
       }

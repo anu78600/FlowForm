@@ -16,6 +16,7 @@ import {
   type QuestionOf,
 } from "@/lib/forms/definition"
 import { QUESTION_TYPE_INFO, QUESTION_TYPES, type QuestionType } from "@/lib/forms/question-types"
+import { statusMoves } from "@/lib/forms/status"
 import { parseStoredVersion } from "@/lib/forms/stored"
 
 import { ADMIN, USER, seedFixtures, type Fixtures } from "./fixtures"
@@ -594,6 +595,54 @@ describe("set_form_status", () => {
       { hint: "invalid_status_change", message: "Only a published form can be closed." },
       { hint: "invalid_status_change", message: "Restore the form first." },
     ])
+  })
+
+  it("allows exactly the moves the admin screens offer", async () => {
+    const STATUSES = ["draft", "published", "closed", "archived"] as const
+    let n = 0
+    const results = await asAdmin(async (tx) => {
+      const live = async () => {
+        n += 1
+        const { form_id, version_id } = await createForm(tx, `lifecycle-${n}`)
+        await saveDraft(tx, version_id, 0, publishable())
+        await publish(tx, version_id, 1)
+        return form_id
+      }
+      const moved = async (formId: string, status: string) => {
+        await setStatus(tx, formId, status)
+        return formId
+      }
+      const starts = [
+        {
+          name: "a new draft",
+          hasLive: false,
+          make: async () => (await createForm(tx, `lifecycle-${(n += 1)}`)).form_id,
+        },
+        { name: "an unpublished form", hasLive: true, make: async () => moved(await live(), "draft") },
+        { name: "a published form", hasLive: true, make: live },
+        { name: "a closed form", hasLive: true, make: async () => moved(await live(), "closed") },
+        { name: "an archived form", hasLive: false, make: async () => moved(await live(), "archived") },
+      ]
+      const outcomes: { from: string; to: string; allowed: boolean; offered: boolean }[] = []
+      for (const start of starts) {
+        for (const to of STATUSES) {
+          await tx.query("savepoint move")
+          const formId = await start.make()
+          const { status } = await readForm(tx, formId)
+          if (status !== to) {
+            const error = await attempt(tx, () => setStatus(tx, formId, to))
+            const offered = statusMoves(status as (typeof STATUSES)[number], start.hasLive).some(
+              (move) => move.to === to,
+            )
+            outcomes.push({ from: start.name, to, allowed: error === null, offered })
+          }
+          await tx.query("rollback to savepoint move")
+        }
+      }
+      return outcomes
+    })
+    expect(results).toHaveLength(15)
+    for (const outcome of results) expect(outcome.allowed, `${outcome.from} → ${outcome.to}`).toBe(outcome.offered)
   })
 
   it("keeps an archived form read-only until it's restored", async () => {

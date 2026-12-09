@@ -202,7 +202,7 @@ erDiagram
 
 Adding a question type requires code anyway (a renderer and a settings panel), so the one-line enum migration that goes with it is acceptable.
 
-**Planned for Phase 4 (migration 10):** `linear_scale`, `nps`, `matrix`, `ranking`, `slider`, `image_choice`, `signature`, `location`, `url` and `hidden`, which makes 26 types in all.
+**Planned for Phase 4 (migration 11):** `linear_scale`, `nps`, `matrix`, `ranking`, `slider`, `image_choice`, `signature`, `location`, `url` and `hidden`, which makes 26 types in all.
 
 ---
 
@@ -700,6 +700,8 @@ The same steps are the **recovery procedure** if the administrator account is ev
 | `duplicate_form(form_id, new_slug, new_title)` | Copies a form's latest content (its draft, otherwise its live version) into a new draft form. Not copied: the access code, the dates and the cover image. | 3 (built) |
 | `set_form_status(form_id, status)` | Unpublish, close, reopen, archive or restore: published → draft, closed or archived; draft → published (if a version went live before) or archived; closed → published or archived; archived → draft | 3 (built) |
 | `get_form_version(version_id)` | One version as the builder edits it: the form's link name and status, the version's status and revision, its content in the shape of the app's form model, and the kind of answer each key took in earlier versions (for the publish checks) | 3 (built) |
+| `list_forms(search, status, category_id, sort, limit, offset)` | The forms list: one page of forms with their title (the draft's, otherwise the live version's), category, live and draft version numbers, questions to answer, responses that weren't voided and the last response, plus the number of matches and the number of forms in each status. Search matches the title or link name. With no status, archived forms are left out. Sorts by last edit, creation, title or responses (`invalid_sort` otherwise); pages hold 1 to 100 forms. | 3 (built) |
+| `get_form_overview(form_id)` | A form's page: its status, title and description, category, dates, question and response counts, and every version, newest first, with each one's questions, responses and change note | 3 (built) |
 | `import_sites(rows jsonb, options jsonb)` | Validates and upserts sites by Site ID, matches or creates in-charges and creates assignments. Returns a result for every row. | 6 |
 | `generate_reporting_periods(cycle_id, first_start, count, open_offset, deadline_offset, late_window)` | Creates periods in bulk, for example 52 weeks | 6 |
 | `store_access_tokens(form_id, tokens jsonb)` | Saves hashed and encrypted tokens that the server generated | 6 |
@@ -709,7 +711,7 @@ The same steps are the **recovery procedure** if the administrator account is ev
 | `dashboard_overview(form_id, period_id)` | Figures for the Overview page | 8 |
 | `analytics_period_summary`, `analytics_trend`, `analytics_site_progress`, `analytics_in_charges`, `analytics_issues` | Analytics queries (definitions in the architecture document, §6) | 8 |
 
-The form functions (migration 09) run as the calling administrator (SECURITY INVOKER), so row level security, the version guards and the audit triggers apply exactly as they do to direct table access. A refusal the app should explain raises `P0001` with a plain message and a stable code in `HINT`: `not_found`, `not_a_draft`, `stale_revision`, `invalid_definition`, `cannot_publish`, `invalid_status_change` or `form_archived`. A link name in use fails with `23505` on `forms_slug_key`. Archived forms are read-only until restored. Locks are taken form first, then version, so no two functions wait on each other in opposite orders.
+The form functions (migrations 09 and 10) run as the calling administrator (SECURITY INVOKER), so row level security, the version guards and the audit triggers apply exactly as they do to direct table access. A refusal the app should explain raises `P0001` with a plain message and a stable code in `HINT`: `not_found`, `not_a_draft`, `stale_revision`, `invalid_definition`, `cannot_publish`, `invalid_status_change`, `form_archived` or `invalid_sort`. A link name in use fails with `23505` on `forms_slug_key`. Archived forms are read-only until restored. Locks are taken form first, then version, so no two functions wait on each other in opposite orders. The read functions (`get_form_version`, `list_forms`, `get_form_overview`) are STABLE and only read, so they never wait on those locks.
 
 ### 7.2 Public functions (EXECUTE granted to `service_role` only; SECURITY INVOKER)
 
@@ -824,12 +826,13 @@ Phase 1 creates migrations 01–08. Later phases add the functions they need.
 | `…_07_security.sql` | Enable RLS, policies, grants and revokes, default privileges | 1 |
 | `…_08_storage.sql` | Buckets and storage policies | 1 |
 | `…_09_form_functions.sql` | `create_form`, `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status`, `get_form_version`, and the helpers `answer_kind`, `refuse` and `copy_questions` | 3 |
-| `…_10_question_types_and_design.sql` | The ten new question types, form formats and design settings, templates | 4 |
-| `…_11_public_functions.sql` | Public functions, the rate limiter and upload cleanup | 5 |
-| `…_12_master_data_functions.sql` | People and site import, period generation | 6 |
-| `…_13_response_functions.sql` | Correction, move and status functions | 7 |
-| `…_14_analytics.sql` | Analytics and dashboard functions | 8 |
-| `…_15_automation.sql` | Alert settings, audit-log retention, scheduled-job bookkeeping | 9 |
+| `…_10_form_queries.sql` | `list_forms` and `get_form_overview`, which read the forms list and a form's page | 3 |
+| `…_11_question_types_and_design.sql` | The ten new question types, form formats and design settings, templates | 4 |
+| `…_12_public_functions.sql` | Public functions, the rate limiter and upload cleanup | 5 |
+| `…_13_master_data_functions.sql` | People and site import, period generation | 6 |
+| `…_14_response_functions.sql` | Correction, move and status functions | 7 |
+| `…_15_analytics.sql` | Analytics and dashboard functions | 8 |
+| `…_16_automation.sql` | Alert settings, audit-log retention, scheduled-job bookkeeping | 9 |
 
 `supabase/seed.sql` holds **development data only** (empty in Phase 1; sample sites and periods arrive in Phase 6). It is loaded only by `supabase db reset` on a local stack, never in production, and no production component ever reads hardcoded data. The form categories are created by migration 04, not the seed.
 

@@ -73,8 +73,9 @@ export function CommandMenu() {
           className="size-9 px-0 font-normal text-muted-foreground hover:text-foreground sm:w-56 sm:justify-start sm:gap-2 sm:px-3 lg:w-64"
         >
           <Search aria-hidden />
-          <span className="sr-only sm:not-sr-only">Search or jump to…</span>
-          <KbdGroup aria-hidden className="ml-auto hidden sm:inline-flex">
+          <span className="sr-only whitespace-nowrap sm:not-sr-only">Search or jump to…</span>
+          {/* From laptop width, where the button is wide enough for the label and the keys. */}
+          <KbdGroup aria-hidden className="ml-auto hidden lg:inline-flex">
             <Kbd>{isApple ? "⌘" : "Ctrl"}</Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>

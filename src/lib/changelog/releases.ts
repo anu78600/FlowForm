@@ -9,6 +9,31 @@ import type { Release, UpNext } from "./types"
  */
 export const releases: readonly Release[] = [
   {
+    version: "0.3.4",
+    date: "2026-12-09",
+    phase: 3,
+    title: "The forms list and each form's page",
+    summary:
+      "Forms now have their own screens: a list to search, filter and sort, a page to create a form, and a page for each form. They fill in once the database is connected, and until then they say so plainly.",
+    changes: {
+      new: [
+        "The Forms page lists every form with its status, its number of questions and responses, and when it was last edited, 25 to a page.",
+        "Tabs show how many forms are published, drafts, closed or archived. Archived forms stay in their own tab, out of the way.",
+        "Search finds a form by its title or link name. You can also narrow the list by category, and sort it by last edit, newest, title or most responses.",
+        "Each form has a menu to open, duplicate, close, reopen, unpublish, publish again, archive or restore it, and every change of status asks you to confirm first.",
+        "Creating a form asks for a title, a link name that follows the title until you change it, a category and a short description.",
+        "Each form has its own page with its status, key figures and every version, with what changed in each. A note explains anything unusual, such as “Version 4 is a draft”.",
+      ],
+      improved: [
+        "On a phone, the status shows under each title, so titles stay readable in the forms list and in a form's versions.",
+        "When a page has several buttons and the screen is narrow, the buttons move under the title instead of squeezing it.",
+        "The search button at the top stays on one line on tablets.",
+        "The Overview's getting-started list shows “Create a form” as ready to use, because it now is.",
+      ],
+      docs: ["The database guide describes the two new functions behind the forms list and each form's page."],
+    },
+  },
+  {
     version: "0.3.3",
     date: "2026-12-09",
     phase: 3,
@@ -248,6 +273,6 @@ export const releases: readonly Release[] = [
 export const upNext: UpNext | null = {
   phase: 3,
   summary:
-    "Drafts that save safely, the forms list, building forms by drag and drop with all 16 question types, a phone and desktop preview, and publishing versions.",
+    "Building forms by drag and drop with all 16 question types, autosave, a phone and desktop preview, and publishing versions with a summary of what changed.",
   needs: null,
 }

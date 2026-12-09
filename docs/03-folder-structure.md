@@ -40,10 +40,10 @@
 │   │   │   ├── page.tsx                    Overview (getting-started checklist until Phase 8)
 │   │   │   ├── error.tsx                   Error state with a reference to the server log
 │   │   │   ├── forms/
-│   │   │   │   ├── page.tsx                Forms list
-│   │   │   │   ├── create/page.tsx         New form (title, slug, category, template)
+│   │   │   │   ├── page.tsx                Forms list: status tabs, search, category, sort, pages
+│   │   │   │   ├── create/                 New form: title, link name, category, description (templates in Phase 4)
 │   │   │   │   └── [id]/
-│   │   │   │       ├── page.tsx            Form overview: status, share (link, QR, access), versions
+│   │   │   │       ├── page.tsx            Form overview: status, key figures, versions (share panel from Phase 5)
 │   │   │   │       ├── edit/page.tsx       Form builder
 │   │   │   │       ├── settings/page.tsx   Schedule, access, submission rules, analytics config
 │   │   │   │       └── responses/page.tsx  Responses pre-filtered to this form
@@ -71,6 +71,7 @@
 │   │   ├── data-table/                     data-table, toolbar, filter-bar, pagination, column-toggle
 │   │   ├── feedback/                       empty-state, module-pending, error-state, notice, status-badge, skeletons, confirm-dialog
 │   │   ├── charts/                         chart-card (with table-view twin), line, bar, meter, segmented-bar, kpi-tile
+│   │   ├── forms/                          forms-list, forms-toolbar, form-overview, form-actions-menu, form-status-badge
 │   │   ├── form-builder/                   builder-shell, palette, canvas, question-card,
 │   │   │   └── settings/                   one settings panel per question type + logic editor
 │   │   └── form-renderer/                  form-renderer, site-picker, period-banner, review-dialog, receipt
@@ -85,6 +86,9 @@
 │   │   │   ├── diff.ts                     Version change summary (added, removed, edited, moved)
 │   │   │   ├── stored.ts                   A stored version → the form model; unreadable settings reset and named
 │   │   │   ├── errors.ts                   Results of the forms actions; database refusals → plain messages
+│   │   │   ├── list.ts                     The forms list: search, tab, category, sort and page from the address; list_forms read
+│   │   │   ├── overview.ts                 A form's page: get_form_overview read in the app's terms
+│   │   │   ├── status.ts                   The status changes the screens offer, matching what the database allows
 │   │   │   ├── visibility.ts               Conditional-logic evaluator (Phase 4)
 │   │   │   └── format.ts                   Answer → display text / export cell (Phase 7)
 │   │   ├── analytics/                      Simple and weighted aggregation (reference implementation)
@@ -160,8 +164,9 @@
 ### Safety rails
 
 - Files under `server/` import `server-only`, so the build fails if one is pulled into browser code.
+- `lib/` imports nothing from `server/`. `components/` imports only server actions (`server/actions`), which reach the browser as references to call, never as code. A lint rule enforces both.
 - `public-rpc.ts` exposes a typed allow-list of the `public_*` functions and nothing else.
-- Respondent pages import nothing from `components/form-builder`, `components/charts` or `server/queries`, which keeps the public bundle small and admin code out of it. A lint rule enforces this.
+- Respondent pages import nothing from `components/form-builder`, `components/charts` or `server/queries`, which keeps the public bundle small and admin code out of it. A lint rule will enforce this when those pages are built (Phase 5).
 - `.env.local` is git-ignored. `.env.example` lists every variable without values.
 - Generated database types are regenerated after each migration (`npm run db:types`).
 

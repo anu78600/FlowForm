@@ -111,7 +111,8 @@ Six steps, each committed on its own:
 - **Preview** with the real form renderer, in desktop and phone frames.
 - **Versions:** publish with a change summary. Editing a live form creates a new draft while the live version keeps working. Version history, and read-only old versions.
 - **Form actions:** duplicate, unpublish, close and reopen, archive and restore.
-- **Migration 09:** `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status`.
+- **Migration 09:** `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status` and `get_form_version`.
+- **Migration 10:** `list_forms` and `get_form_overview`, which read the forms list and a form's page.
 
 **Acceptance tests**
 - [x] Unit tests: the form-definition schema, the answer schema for every type, and the change summary.
@@ -129,7 +130,7 @@ Six steps, each committed on its own:
 - **Form design:** brand colour, font, logo, cover image, background, and button and corner style, with a live preview.
 - **Welcome and thank-you screens:** custom text and button, and an optional link to open after submitting.
 - **Template gallery:** customer feedback, NPS, employee engagement, event registration, training feedback, job application, contact form, incident report, inspection checklist and the weekly site progress report. Any form can be saved as a template.
-- **Migration 10:** the new question types, format and design settings, and templates.
+- **Migration 11:** the new question types, format and design settings, and templates.
 
 **Acceptance tests**
 - [ ] Logic-evaluator unit tests: show and hide, branching, and rejection of conditions on later questions and of loops.
@@ -155,7 +156,7 @@ Six steps, each committed on its own:
 - **Pre-filled answers and hidden fields** from the link, for example `?source=newsletter`.
 - **Optional spam protection** with Cloudflare Turnstile.
 - **Headers:** only the public form pages may be embedded in other sites and ask for the device location; admin pages keep the strict headers.
-- **Migration 11:** public functions, the rate limiter and upload cleanup.
+- **Migration 12:** public functions, the rate limiter and upload cleanup.
 
 **Acceptance tests**
 - [ ] **Race test:** 20 simultaneous submissions for the same site and period give exactly 1 accepted and 19 `SITE_ALREADY_SUBMITTED` (database level).
@@ -178,7 +179,7 @@ Six steps, each committed on its own:
 - **Recurring-report settings on a form:** link a cycle, switch on "one report per site per period", choose which sites take part, and pick the progress and issues questions for analytics.
 - **Site picker** in the form: lists only the person's own sites that haven't reported this period.
 - **Missing reports** for each period, with "Copy reminder" text ready to paste into WhatsApp.
-- **Migration 12:** people and site import, and period generation.
+- **Migration 13:** people and site import, and period generation.
 
 **Acceptance tests**
 - [ ] Import is tested with duplicate Site IDs, unknown columns and invalid phone numbers; importing again updates sites instead of duplicating them.
@@ -201,7 +202,7 @@ Six steps, each committed on its own:
   - One column per question across all versions; matrix and ranking answers spread over clear columns; files as secure links.
   - Exports follow the current filters, and every export is audit-logged.
 - **Print** a single response, or save it as a PDF.
-- **Migration 13:** correction, move and status functions.
+- **Migration 14:** correction, move and status functions.
 
 **Acceptance tests**
 - [ ] A form with v1, v2 and v3 exports each question in a single column.
@@ -221,7 +222,7 @@ Six steps, each committed on its own:
 - **Live overview dashboard:** key figures, the response trend, recent responses and recent activity. It replaces the getting-started checklist.
 - **Recurring-report dashboard:** the current period (submitted, pending, late, deadline), the completion trend, progress by site (simple and weighted average, always with coverage shown), the lowest 10 sites, pending sites per person, and issues ranked.
 - Every chart has a table view and a CSV download, and uses the colour-blind-safe chart palette.
-- **Migration 14:** analytics functions.
+- **Migration 15:** analytics functions.
 
 **Acceptance tests**
 - [ ] The SQL analytics match a TypeScript reference on fixed datasets: simple and weighted averages, missing weights, sites that didn't report, deactivated sites, and a change of person partway through a period.
@@ -237,7 +238,7 @@ Six steps, each committed on its own:
 - **Workspace branding:** a default logo and colours for new forms.
 - **Dark mode** for the admin area (optional).
 - **Continuous integration:** GitHub Actions runs the type check, lint, tests, build and a Playwright end-to-end suite (with automated accessibility checks) on every push.
-- **Migration 15:** alert settings, audit-log retention and scheduled-job bookkeeping.
+- **Migration 16:** alert settings, audit-log retention and scheduled-job bookkeeping.
 
 **Acceptance tests**
 - [ ] Each scheduled job is tested, and refuses calls without the secret.
