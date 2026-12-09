@@ -12,7 +12,7 @@ import {
   uniqueQuestionKey,
 } from "@/lib/forms/keys"
 import { isQuestionType, QUESTION_GROUPS, QUESTION_TYPE_INFO, QUESTION_TYPES } from "@/lib/forms/question-types"
-import { SLUG_PATTERN, slugFromTitle, slugSchema } from "@/lib/validators/slug"
+import { availableSlug, copySlug, SLUG_PATTERN, slugFromTitle, slugSchema } from "@/lib/validators/slug"
 
 describe("question types", () => {
   it("lists the database enum's types in the same order", () => {
@@ -155,5 +155,25 @@ describe("link names (slugs)", () => {
     expect(slugSchema.safeParse("site_report").success).toBe(false)
     expect(slugSchema.safeParse("a".repeat(81)).success).toBe(false)
     expect(slugSchema.safeParse("a".repeat(80)).success).toBe(true)
+  })
+
+  it("take the next free number when the name is in use", () => {
+    expect(availableSlug("site-report", new Set())).toBe("site-report")
+    expect(availableSlug("site-report", new Set(["site-report"]))).toBe("site-report-2")
+    expect(availableSlug("site-report", new Set(["site-report", "site-report-2", "site-report-3"]))).toBe(
+      "site-report-4",
+    )
+  })
+
+  it("stay within 80 characters when a number or “copy” is added", () => {
+    const long = `${"a".repeat(78)}-b`
+    const numbered = availableSlug(long, new Set([long]))
+    expect(numbered).toBe(`${"a".repeat(78)}-2`)
+    expect(slugSchema.safeParse(numbered).success).toBe(true)
+
+    expect(copySlug("site-report")).toBe("site-report-copy")
+    const copy = copySlug(`${"a".repeat(74)}-bcdef`)
+    expect(copy).toBe(`${"a".repeat(74)}-copy`)
+    expect(slugSchema.safeParse(copy).success).toBe(true)
   })
 })

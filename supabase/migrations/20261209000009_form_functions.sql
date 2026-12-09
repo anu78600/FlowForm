@@ -584,6 +584,80 @@ comment on function public.set_form_status(uuid, public.form_status) is
   'Unpublishes, closes, reopens, archives or restores a form, following the allowed changes.';
 
 -- -----------------------------------------------------------------------------
+-- get_form_version: one version as the builder edits it. `definition` has the
+-- shape of FormDefinition (src/lib/forms/definition.ts), options only on the
+-- choice types. `earlier_kinds` maps each key used in the form's earlier
+-- published or superseded versions to its kind of answer, for the publish
+-- checks (a draft is always the newest version).
+-- -----------------------------------------------------------------------------
+create function public.get_form_version(p_version_id uuid)
+returns jsonb
+language plpgsql
+stable
+set search_path = ''
+as $$
+declare
+  v_result jsonb;
+begin
+  perform private.assert_admin();
+
+  select jsonb_build_object(
+    'form_id',             f.id,
+    'slug',                f.slug,
+    'form_status',         f.status,
+    'current_version_id',  f.current_version_id,
+    'version_id',          v.id,
+    'version_number',      v.version_number,
+    'status',              v.status,
+    'revision',            v.revision,
+    'based_on_version_id', v.based_on_version_id,
+    'published_at',        v.published_at,
+    'change_note',         v.change_note,
+    'definition', jsonb_build_object(
+      'title',                v.title,
+      'description',          v.description,
+      'confirmation_message', v.confirmation_message,
+      'questions', coalesce((
+        select jsonb_agg(
+                 jsonb_build_object(
+                   'id', q.id, 'key', q.key, 'type', q.type, 'title', q.title, 'description', q.description,
+                   'placeholder', q.placeholder, 'is_required', q.is_required, 'validation', q.validation,
+                   'settings', q.settings)
+                 || case when q.type in ('single_choice', 'multiple_choice', 'dropdown') then
+                      jsonb_build_object('options', coalesce((
+                        select jsonb_agg(jsonb_build_object('value', o.value, 'label', o.label) order by o.position)
+                        from public.question_options o
+                        where o.question_id = q.id), '[]'::jsonb))
+                    else '{}'::jsonb end
+                 order by q.position)
+        from public.questions q
+        where q.form_version_id = v.id), '[]'::jsonb)),
+    'earlier_kinds', coalesce((
+      select jsonb_object_agg(k.key, k.kind)
+      from (
+        select distinct on (p.key) p.key, private.answer_kind(p.type) as kind
+        from public.form_versions pv
+        join public.questions p on p.form_version_id = pv.id
+        where pv.form_id = f.id and pv.status <> 'draft' and pv.version_number < v.version_number
+          and private.answer_kind(p.type) <> 'none'
+        order by p.key, pv.version_number desc
+      ) k), '{}'::jsonb))
+  into v_result
+  from public.form_versions v
+  join public.forms f on f.id = v.form_id
+  where v.id = p_version_id;
+
+  if v_result is null then
+    perform private.refuse('not_found', 'This form version no longer exists.');
+  end if;
+  return v_result;
+end;
+$$;
+
+comment on function public.get_form_version(uuid) is
+  'One version as the builder edits it, with the answer kinds its keys had in earlier versions.';
+
+-- -----------------------------------------------------------------------------
 -- Privileges. Migration 01 made new functions private by default; these are
 -- for signed-in users, and each function refuses anyone but an administrator.
 -- -----------------------------------------------------------------------------
@@ -597,3 +671,4 @@ grant execute on function public.create_draft_version(uuid) to authenticated;
 grant execute on function public.publish_form_version(uuid, integer, text) to authenticated;
 grant execute on function public.duplicate_form(uuid, text, text) to authenticated;
 grant execute on function public.set_form_status(uuid, public.form_status) to authenticated;
+grant execute on function public.get_form_version(uuid) to authenticated;

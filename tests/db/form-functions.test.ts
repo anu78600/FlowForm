@@ -16,6 +16,7 @@ import {
   type QuestionOf,
 } from "@/lib/forms/definition"
 import { QUESTION_TYPE_INFO, QUESTION_TYPES, type QuestionType } from "@/lib/forms/question-types"
+import { parseStoredVersion } from "@/lib/forms/stored"
 
 import { ADMIN, USER, seedFixtures, type Fixtures } from "./fixtures"
 import { asRole, count, createTestDatabase } from "./harness.mts"
@@ -87,6 +88,8 @@ const publish = (tx: Transaction, versionId: string, revision: number, note: str
 
 const setStatus = (tx: Transaction, formId: string, status: string) =>
   call<string>(tx, "public.set_form_status($1, $2)", [formId, status])
+
+const getVersion = (tx: Transaction, versionId: string) => call<unknown>(tx, "public.get_form_version($1)", [versionId])
 
 let counter = 0
 
@@ -605,6 +608,62 @@ describe("set_form_status", () => {
       ]
     })
     for (const error of errors) expect(error).toMatchObject({ code: "P0001", hint: "form_archived" })
+  })
+})
+
+describe("get_form_version", () => {
+  it("returns a draft exactly as the builder saved it", async () => {
+    const saved = definition(
+      QUESTION_TYPES.map((type) => make(type)),
+      "All 16 types",
+    )
+    const result = await asAdmin(async (tx) => {
+      const { form_id, version_id } = await createForm(tx)
+      await saveDraft(tx, version_id, 0, { ...saved, description: "About the event", confirmation_message: "Thanks!" })
+      return { form_id, version_id, raw: await getVersion(tx, version_id) }
+    })
+    const version = parseStoredVersion(result.raw)
+    expect(version).toMatchObject({
+      formId: result.form_id,
+      slug: "event-feedback",
+      formStatus: "draft",
+      currentVersionId: null,
+      versionId: result.version_id,
+      versionNumber: 1,
+      status: "draft",
+      revision: 1,
+      basedOnVersionId: null,
+      publishedAt: null,
+      repairs: [],
+    })
+    expect(version.definition).toEqual({ ...saved, description: "About the event", confirmation_message: "Thanks!" })
+    expect(version.earlierKinds).toEqual(new Map())
+  })
+
+  it("lists the answer kinds of keys in earlier versions", async () => {
+    const result = await asAdmin(async (tx) => {
+      const draft = await createDraft(tx, f.formId)
+      return { draft: await getVersion(tx, draft.version_id), live: await getVersion(tx, f.versionId) }
+    })
+    const draft = parseStoredVersion(result.draft)
+    expect(draft).toMatchObject({ status: "draft", versionNumber: 2, basedOnVersionId: f.versionId })
+    expect(draft.earlierKinds).toEqual(
+      new Map([
+        ["work_progress", "number"],
+        ["weather", "choice"],
+      ]),
+    )
+    const live = parseStoredVersion(result.live)
+    expect(live).toMatchObject({ status: "published", currentVersionId: f.versionId, repairs: [] })
+    expect(live.publishedAt).not.toBeNull()
+    expect(live.earlierKinds).toEqual(new Map())
+  })
+
+  it("refuses an unknown version, and anyone but an administrator", async () => {
+    const missing = await asAdmin((tx) => attempt(tx, () => getVersion(tx, "00000000-0000-4000-8000-000000000000")))
+    const outsider = await asRole(db, "authenticated", USER(f), (tx) => attempt(tx, () => getVersion(tx, f.versionId)))
+    expect(missing).toMatchObject({ code: "P0001", hint: "not_found" })
+    expect(outsider).toMatchObject({ code: "42501" })
   })
 })
 

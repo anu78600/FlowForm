@@ -1191,6 +1191,12 @@ export type Database = {
         }
         Returns: Json
       }
+      get_form_version: {
+        Args: {
+          p_version_id: string
+        }
+        Returns: Json
+      }
       log_admin_event: {
         Args: {
           p_action: string

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   changeQuestionType,
+  copyTitle,
   createQuestion,
   FILE_KINDS,
   formDefinitionSchema,
@@ -200,6 +201,17 @@ describe("formDefinitionSchema", () => {
       "questions: A form can have up to 250 questions, sections and text blocks.",
     ])
     expect(issuesOf({ ...definitionWith(null), questions: questions.slice(1) })).toEqual([])
+  })
+})
+
+describe("copyTitle", () => {
+  it("names a copy, shortened to fit the 200-character limit", () => {
+    expect(copyTitle("  Event feedback ")).toBe("Copy of Event feedback")
+    const long = copyTitle("x".repeat(200))
+    expect(long).toHaveLength(200)
+    expect(long.startsWith("Copy of xxx")).toBe(true)
+    expect(long.endsWith("…")).toBe(true)
+    expect(formDefinitionSchema.shape.title.safeParse(long).success).toBe(true)
   })
 })
 

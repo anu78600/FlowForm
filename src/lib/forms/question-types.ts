@@ -32,7 +32,9 @@ export type QuestionGroup = "text" | "choice" | "number" | "datetime" | "media" 
  * database's private.answer_kind() returns the same (migration 09; a test
  * compares them).
  */
-export type AnswerKind = "text" | "number" | "date" | "time" | "choice" | "choices" | "boolean" | "files" | "none"
+export const ANSWER_KINDS = ["text", "number", "date", "time", "choice", "choices", "boolean", "files", "none"] as const
+
+export type AnswerKind = (typeof ANSWER_KINDS)[number]
 
 export interface QuestionTypeInfo {
   label: string

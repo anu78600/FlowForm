@@ -3,7 +3,7 @@
 > Updated at the end of every step. An item is ticked only when it works and has been verified, not when it has merely been written.
 > `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (steps 1 and 2 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
+**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (steps 1 to 3 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
 
 The plan has 10 phases ([05](05-development-plan.md)). It replaces plan v1 of 8 Dec 2026, whose Phases 0 and 1 are now Phase 1 below.
 
@@ -54,10 +54,10 @@ Waiting for your Supabase project (set up at the end):
 Built in eight steps. Saving is tested against the real migrations in PGlite; clicking through saved forms waits for Supabase.
 - [x] 1. Form model: the 16 question types with their rules and settings, question keys and link names, answer checks for every type, publish checks and the change summary. 85 new unit tests pass
 - [x] 2. Migration 09: create a form, autosave with conflict detection, new draft from the live version, publish, duplicate and status changes. 24 database tests pass, including the acceptance tests: a published version can't change (even through direct table access), a stale autosave is refused, a form can't have two drafts
-- [ ] 3. Server actions for the builder, with validation, audit entries and tests
+- [x] 3. Server actions: create a form, autosave, open a draft of a live form, publish, duplicate and change status, each checking the session, validating its input with the form model and giving plain messages (and a preview-mode message without a database). Publishing runs the builder's own checks on the draft as saved. A new database function loads a version for the builder; stored settings the model can't read are reset and named rather than blocking the form. Audit entries come from the database triggers tested in step 2. 51 new tests pass, 25 of them for the actions with the session and database faked
 - [ ] 4. Forms list (search, filters, sorting), create form and the form overview
 - [ ] 5. Builder: palette, canvas, settings panel for all 16 types, options editor with bulk paste
-- [ ] 6. Builder: drag and drop (mouse, touch, keyboard), sections, duplicate and delete, shortcuts, autosave status and conflicts
+- [ ] 6. Builder: drag and drop (mouse, touch, keyboard), sections, duplicate and delete, shortcuts, autosave status and conflicts, and very large forms (a save request is capped at 1 MB)
 - [ ] 7. Form renderer for all 16 types, and the preview in desktop and phone frames
 - [ ] 8. Versions (publish with a change summary, history, read-only old versions), duplicate, unpublish, close, reopen, archive and restore; docs and screenshots
 

@@ -19,6 +19,7 @@ import { type AnswerKind, QUESTION_TYPE_INFO, type QuestionType } from "./questi
 
 export const MAX_QUESTIONS = 250
 export const MAX_OPTIONS = 250
+export const FORM_TITLE_MAX = 200
 
 /** The most characters a text answer can have, whatever its question allows. */
 export const TEXT_ANSWER_LIMITS = { short_text: 500, long_text: 5000 } as const
@@ -265,7 +266,7 @@ export function isChoiceQuestion(question: Question): question is ChoiceQuestion
 
 export const formDefinitionSchema = z
   .strictObject({
-    title: z.string().trim().min(1, "Give the form a title.").max(200, fewerThan(200)),
+    title: z.string().trim().min(1, "Give the form a title.").max(FORM_TITLE_MAX, fewerThan(FORM_TITLE_MAX)),
     description: optionalText(5000),
     confirmation_message: optionalText(2000),
     questions: z
@@ -293,6 +294,12 @@ export const formDefinitionSchema = z
 
 export type FormDefinition = z.output<typeof formDefinitionSchema>
 export type FormDefinitionInput = z.input<typeof formDefinitionSchema>
+
+/** The title of a copy: "Copy of Event feedback", shortened to fit if needed. */
+export function copyTitle(title: string): string {
+  const copy = `Copy of ${title.trim()}`
+  return copy.length <= FORM_TITLE_MAX ? copy : `${copy.slice(0, FORM_TITLE_MAX - 1).trimEnd()}…`
+}
 
 // ---------------------------------------------------------------------------
 // Making and changing questions

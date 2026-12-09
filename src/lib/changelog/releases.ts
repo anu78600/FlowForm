@@ -9,6 +9,25 @@ import type { Release, UpNext } from "./types"
  */
 export const releases: readonly Release[] = [
   {
+    version: "0.3.3",
+    date: "2026-12-09",
+    phase: 3,
+    title: "The builder's link to the database",
+    summary:
+      "The steps the builder's screens will use to create, save, publish and copy forms are ready and tested. There's still nothing new on screen: the forms list comes next.",
+    changes: {
+      new: [
+        "A new form gets its link name from its title. If another form already has it, the next free one is used, such as “event-feedback-2”.",
+        "Copying a form names the copy “Copy of …” and gives it a link name of its own.",
+        "Publishing runs every check the builder knows on the draft exactly as saved, so a form that can't be filled in never goes live.",
+        "If a question's saved settings ever can't be read, only those settings are reset. The builder will name the question, and the form can't be published until you've checked it.",
+        "Every save, publish and status change checks again that you're signed in as an administrator, and the database checks once more.",
+        "Messages say what went wrong in plain words, such as “Another form already uses this link name”, and never show database details.",
+      ],
+      docs: ["The database guide describes the new function that loads a form for the builder."],
+    },
+  },
+  {
     version: "0.3.2",
     date: "2026-12-09",
     phase: 3,

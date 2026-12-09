@@ -699,6 +699,7 @@ The same steps are the **recovery procedure** if the administrator account is ev
 | `publish_form_version(version_id, expected_revision, change_note)` | Checks the draft (a question to answer, enough options, keys that keep their kind of answer), supersedes the live version and puts the draft live. `expected_revision` is the revision the administrator reviewed, so later edits aren't published unseen. | 3 (built) |
 | `duplicate_form(form_id, new_slug, new_title)` | Copies a form's latest content (its draft, otherwise its live version) into a new draft form. Not copied: the access code, the dates and the cover image. | 3 (built) |
 | `set_form_status(form_id, status)` | Unpublish, close, reopen, archive or restore: published → draft, closed or archived; draft → published (if a version went live before) or archived; closed → published or archived; archived → draft | 3 (built) |
+| `get_form_version(version_id)` | One version as the builder edits it: the form's link name and status, the version's status and revision, its content in the shape of the app's form model, and the kind of answer each key took in earlier versions (for the publish checks) | 3 (built) |
 | `import_sites(rows jsonb, options jsonb)` | Validates and upserts sites by Site ID, matches or creates in-charges and creates assignments. Returns a result for every row. | 6 |
 | `generate_reporting_periods(cycle_id, first_start, count, open_offset, deadline_offset, late_window)` | Creates periods in bulk, for example 52 weeks | 6 |
 | `store_access_tokens(form_id, tokens jsonb)` | Saves hashed and encrypted tokens that the server generated | 6 |
@@ -822,7 +823,7 @@ Phase 1 creates migrations 01–08. Later phases add the functions they need.
 | `…_06_audit.sql` | `audit_logs`, append-only trigger, `write_audit`, row-change audit triggers (secret columns stored as `"[redacted]"`, noise columns such as `last_used_at` ignored), `log_admin_event`, `record_auth_event` | 1 |
 | `…_07_security.sql` | Enable RLS, policies, grants and revokes, default privileges | 1 |
 | `…_08_storage.sql` | Buckets and storage policies | 1 |
-| `…_09_form_functions.sql` | `create_form`, `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status`, and the helpers `answer_kind`, `refuse` and `copy_questions` | 3 |
+| `…_09_form_functions.sql` | `create_form`, `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status`, `get_form_version`, and the helpers `answer_kind`, `refuse` and `copy_questions` | 3 |
 | `…_10_question_types_and_design.sql` | The ten new question types, form formats and design settings, templates | 4 |
 | `…_11_public_functions.sql` | Public functions, the rate limiter and upload cleanup | 5 |
 | `…_12_master_data_functions.sql` | People and site import, period generation | 6 |

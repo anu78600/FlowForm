@@ -83,13 +83,15 @@
 │   │   │   ├── definition.ts               Zod schema of a form definition (builder ⇄ database), publish checks
 │   │   │   ├── answers.ts                  buildAnswerSchema(definition) → Zod (browser and server)
 │   │   │   ├── diff.ts                     Version change summary (added, removed, edited, moved)
+│   │   │   ├── stored.ts                   A stored version → the form model; unreadable settings reset and named
+│   │   │   ├── errors.ts                   Results of the forms actions; database refusals → plain messages
 │   │   │   ├── visibility.ts               Conditional-logic evaluator (Phase 4)
 │   │   │   └── format.ts                   Answer → display text / export cell (Phase 7)
 │   │   ├── analytics/                      Simple and weighted aggregation (reference implementation)
 │   │   ├── csv.ts                          CSV writer with formula-injection escaping
 │   │   ├── dates.ts                        Timezone-aware formatting with Intl (no date library)
 │   │   ├── safe-redirect.ts                Only /admin paths are accepted after sign-in
-│   │   ├── validators/                     Shared Zod: auth, settings, slug (Site ID and phone from Phase 6)
+│   │   ├── validators/                     Shared Zod: auth, settings, slug and free link names (Site ID and phone from Phase 6)
 │   │   └── utils.ts                        cn() and small helpers
 │   │
 │   ├── server/                             Server-only code: every file starts with `import 'server-only'`
@@ -141,7 +143,7 @@
 | You need to… | Put it in | Rule |
 |---|---|---|
 | Read data for an admin page | `server/queries/<domain>.ts`, called from a Server Component | Every query runs through the session client, so RLS applies |
-| Change data (admin) | `server/actions/<domain>.ts` | Every action calls `requireAdmin()`, parses its input with Zod, calls the database, writes an audit event, revalidates the page, and returns `{ ok: true, data }` or `{ ok: false, error }` |
+| Change data (admin) | `server/actions/<domain>.ts` | Every action calls `assertAdmin()`, answers preview mode with a message, parses its input with Zod, calls the database (where triggers write the audit entries), refreshes the page when it shows the change, and returns a result the screen can show: for forms, `{ ok: true, data }` or `{ ok: false, error }` (`lib/forms/errors.ts`) |
 | Serve the public form | `app/(public)/forms/[slug]/*` | Uses `callPublicRpc()` only; never `supabase.from()` |
 | Add logic shared by browser and server | `lib/` | Pure code: no environment variables, no I/O |
 | Add a UI building block | `components/<area>/` | Client Components only where interaction needs them |

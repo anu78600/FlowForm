@@ -146,6 +146,7 @@ describe("schema-wide guarantees", () => {
       "public.create_form",
       "public.current_admin_status",
       "public.duplicate_form",
+      "public.get_form_version",
       "public.log_admin_event",
       "public.publish_form_version",
       "public.save_form_draft",
