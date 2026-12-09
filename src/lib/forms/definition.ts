@@ -28,6 +28,13 @@ export const TEXT_ANSWER_LIMITS = { short_text: 500, long_text: 5000 } as const
 export const FILE_KINDS = ["image", "pdf", "document", "spreadsheet"] as const
 export type FileKind = (typeof FILE_KINDS)[number]
 
+export const FILE_KIND_LABELS: Record<FileKind, string> = {
+  image: "Images",
+  pdf: "PDFs",
+  document: "Documents",
+  spreadsheet: "Spreadsheets",
+}
+
 export const MAX_FILES_PER_QUESTION = 10
 /** The storage bucket refuses files over 10 MB. */
 export const MAX_FILE_MB = 10
@@ -332,19 +339,20 @@ export function createQuestion(type: QuestionType, takenKeys: Iterable<string> =
 /** Rules or settings the new type accepts as they are; otherwise the new type's defaults. */
 function carryOver(schema: z.ZodType, value: unknown): unknown {
   const result = schema.safeParse(value)
-  return result.success ? result.data : {}
+  return result.success ? result.data : schema.parse({})
 }
 
 /**
  * The same question as another type. It keeps its ID, key, wording and help
  * text, and whatever else the new type can use: options move between the choice
- * types, and a text length limit stays if it fits.
+ * types, and a text length limit stays if it fits. The wording isn't checked,
+ * so this works on a question mid-edit in the builder (an empty title, say).
  */
 export function changeQuestionType(question: Question, type: QuestionType): Question {
   if (question.type === type) return question
   const from = QUESTION_TYPE_INFO[question.type]
   const to = QUESTION_TYPE_INFO[type]
-  return questionSchema.parse({
+  const changed = {
     id: question.id,
     key: question.key,
     type,
@@ -355,7 +363,9 @@ export function changeQuestionType(question: Question, type: QuestionType): Ques
     validation: carryOver(VALIDATION_SCHEMAS[type], question.validation),
     settings: carryOver(SETTINGS_SCHEMAS[type], question.settings),
     ...(to.hasOptions ? { options: isChoiceQuestion(question) ? question.options : defaultOptions() } : {}),
-  })
+  }
+  // The rules, settings and options above come from the new type's own schemas.
+  return changed as Question
 }
 
 // ---------------------------------------------------------------------------

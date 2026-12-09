@@ -3,7 +3,7 @@
 > Updated at the end of every step. An item is ticked only when it works and has been verified, not when it has merely been written.
 > `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (steps 1 to 4 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
+**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (steps 1 to 5 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
 
 The plan has 10 phases ([05](05-development-plan.md)). It replaces plan v1 of 8 Dec 2026, whose Phases 0 and 1 are now Phase 1 below.
 
@@ -56,13 +56,14 @@ Built in eight steps. Saving is tested against the real migrations in PGlite; cl
 - [x] 2. Migration 09: create a form, autosave with conflict detection, new draft from the live version, publish, duplicate and status changes. 24 database tests pass, including the acceptance tests: a published version can't change (even through direct table access), a stale autosave is refused, a form can't have two drafts
 - [x] 3. Server actions: create a form, autosave, open a draft of a live form, publish, duplicate and change status, each checking the session, validating its input with the form model and giving plain messages (and a preview-mode message without a database). Publishing runs the builder's own checks on the draft as saved. A new database function loads a version for the builder; stored settings the model can't read are reset and named rather than blocking the form. Audit entries come from the database triggers tested in step 2. 51 new tests pass, 25 of them for the actions with the session and database faked
 - [x] 4. Forms list: status tabs with counts, search by title or link name, category filter, four sort orders, pages of 25, and each form's menu (open, duplicate, unpublish, close, reopen, publish again, archive, restore), with a confirmation for each status change. Create a form: title, a link name that follows the title until edited, category and description. A form's page: status notices, key figures and every version with its change note. Migration 10 adds the two database reads behind them. 26 new tests pass. The status menu offers exactly the changes the database allows, which a database test checks. In preview mode these screens say plainly that nothing is stored; with sample rows, the list and the form page were checked at desktop, tablet and phone sizes
-- [ ] 5. Builder: palette, canvas, settings panel for all 16 types, options editor with bulk paste
-- [ ] 6. Builder: drag and drop (mouse, touch, keyboard), sections, duplicate and delete, shortcuts, autosave status and conflicts, and very large forms (a save request is capped at 1 MB)
+- [x] 5. Builder: question types on the left, the form in the middle and the selected question's settings on the right; on smaller screens the types are in a menu and the settings open in a sheet. Settings for all 16 types, an options editor that takes a pasted list, moving questions up and down, deleting with undo, and saving a moment after each change. Saving stops with a message rather than overwrite a newer save from another tab. What stops a save shows in red where it is; what only stops publishing is listed in amber. Without a database, "Try the builder" offers everything except saving, and says so. 28 new tests pass; checked in a browser at desktop, laptop, tablet and phone sizes, including where keyboard focus goes after each change
+- [ ] 6. Builder: drag and drop (mouse, touch, keyboard), duplicate, keyboard shortcuts, sections that fold, a friendlier way out of a save conflict, and very large forms (a save request is capped at 1 MB)
 - [ ] 7. Form renderer for all 16 types, and the preview in desktop and phone frames
 - [ ] 8. Versions (publish with a change summary, history, read-only old versions), duplicate, unpublish, close, reopen, archive and restore; docs and screenshots
 
 Live checks once Supabase is connected:
 - [ ] Build a form with all 16 types and reorder it by mouse and by keyboard; it persists after a reload
+- [ ] Edit a form in two tabs: each change saves on its own ("Saved" in the bar), and a save from the second tab stops the first with a message instead of overwriting it
 - [ ] Publish v1; editing creates a v2 draft while v1 stays live; duplicate the form
 - [ ] Create a form, find it by search, category and status tab, then close, reopen, archive, restore and duplicate it from its menu
 
@@ -159,3 +160,5 @@ Live checks once Supabase is connected:
 | 9 Dec 2026 | Form limits: up to 250 questions in a form and 250 options in a question; short answers up to 500 characters and long ones up to 5,000; ratings on a 3- to 10-point scale; up to 10 files per upload question, 10 MB each | Proposed, change any time |
 | 9 Dec 2026 | A draft saves even when unfinished. Publishing also needs: a question people can answer, at least 2 options on single-choice and dropdown questions, no empty sections, and limits that agree (a minimum no higher than its maximum) | Proposed, change any time |
 | 9 Dec 2026 | The forms list shows 25 forms a page, most recently edited first. Archived forms appear only in their own tab | Proposed, change any time |
+| 9 Dec 2026 | The builder saves on its own a moment after each change; there's no Save button. Deleting a question doesn't ask first: the message that follows has Undo, and so does a type change that drops a question's options | Proposed, change any time |
+| 9 Dec 2026 | A new question goes after the selected one; "Add question" at the end of the list adds it last | Proposed, change any time |

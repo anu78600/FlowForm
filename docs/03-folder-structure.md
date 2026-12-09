@@ -41,10 +41,11 @@
 │   │   │   ├── error.tsx                   Error state with a reference to the server log
 │   │   │   ├── forms/
 │   │   │   │   ├── page.tsx                Forms list: status tabs, search, category, sort, pages
-│   │   │   │   ├── create/                 New form: title, link name, category, description (templates in Phase 4)
+│   │   │   │   ├── create/                 New form: title, link name, category, description, then the builder (templates in Phase 4)
+│   │   │   │   ├── try/page.tsx            The builder without a database (preview mode only): everything except saving
 │   │   │   │   └── [id]/
 │   │   │   │       ├── page.tsx            Form overview: status, key figures, versions (share panel from Phase 5)
-│   │   │   │       ├── edit/page.tsx       Form builder
+│   │   │   │       ├── edit/               Form builder on the draft, or a button that starts one from the live version
 │   │   │   │       ├── settings/page.tsx   Schedule, access, submission rules, analytics config
 │   │   │   │       └── responses/page.tsx  Responses pre-filtered to this form
 │   │   │   ├── responses/page.tsx          All responses: search, filters, export
@@ -72,8 +73,9 @@
 │   │   ├── feedback/                       empty-state, module-pending, error-state, notice, status-badge, skeletons, confirm-dialog
 │   │   ├── charts/                         chart-card (with table-view twin), line, bar, meter, segmented-bar, kpi-tile
 │   │   ├── forms/                          forms-list, forms-toolbar, form-overview, form-actions-menu, form-status-badge
-│   │   ├── form-builder/                   builder-shell, palette, canvas, question-card,
-│   │   │   └── settings/                   one settings panel per question type + logic editor
+│   │   ├── form-builder/                   form-builder (layout, selection, focus), builder-header (save state), palette (and the add menu),
+│   │   │   │                               canvas (question cards), settings-panel, question-preview, question-icons, use-autosave
+│   │   │   └── settings/                   the settings for each kind of question, the options editor (pasted lists), shared fields; logic editor in Phase 4
 │   │   └── form-renderer/                  form-renderer, site-picker, period-banner, review-dialog, receipt
 │   │       └── fields/                     one field component per question type
 │   │
@@ -82,6 +84,7 @@
 │   │   │   ├── question-types.ts           The 16 types: labels, palette groups, defaults (database enum order)
 │   │   │   ├── keys.ts                     Question keys and option values from titles; pasted option lists
 │   │   │   ├── definition.ts               Zod schema of a form definition (builder ⇄ database), publish checks
+│   │   │   ├── builder.ts                  The builder's edits as one tested reducer; what stops a save apart from what stops publishing
 │   │   │   ├── answers.ts                  buildAnswerSchema(definition) → Zod (browser and server)
 │   │   │   ├── diff.ts                     Version change summary (added, removed, edited, moved)
 │   │   │   ├── stored.ts                   A stored version → the form model; unreadable settings reset and named
@@ -158,7 +161,7 @@
 2. In `question-types.ts`, give it a label, a one-line hint, a palette group and a default title.
 3. In `lib/forms/definition.ts`, add its rules to `VALIDATION_SCHEMAS`, its settings to `SETTINGS_SCHEMAS` and its member to `questionSchema`, plus any publish checks in `questionProblems`.
 4. In `lib/forms/answers.ts`, add its answer rules to `answerSchemaFor`. TypeScript reports the missing case until you do.
-5. Create `components/form-renderer/fields/<type>.tsx`, the respondent field, and `components/form-builder/settings/<type>.tsx`, the settings panel.
+5. In `components/form-builder/`, give it an icon (`question-icons.ts`), a picture on the canvas (`question-preview.tsx`) and its settings (`settings/type-settings.tsx`); the typecheck fails until all three have it. Create `components/form-renderer/fields/<type>.tsx`, the respondent field (Phase 3, step 7).
 6. From Phases 7 and 8: its export format (`lib/forms/format.ts`) and its chart.
 
 ### Safety rails

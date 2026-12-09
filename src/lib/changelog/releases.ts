@@ -9,6 +9,33 @@ import type { Release, UpNext } from "./types"
  */
 export const releases: readonly Release[] = [
   {
+    version: "0.3.5",
+    date: "2026-12-09",
+    phase: 3,
+    title: "The form builder",
+    summary:
+      "Forms can now be built: add any of the 16 question types, set the rules for each, and reorder or delete them. Once the database is connected every change saves on its own; until then, “Try the builder” shows it all without saving.",
+    changes: {
+      new: [
+        "The builder shows the question types on the left, the form in the middle and the selected question's settings on the right.",
+        "Every type has its own settings, such as length limits for text, the lowest and highest numbers, units, date and time limits, rating scales, and the kinds and sizes of files.",
+        "A choice question takes a pasted list: copy the options from a spreadsheet or a document, and each line becomes an option.",
+        "Questions move up and down with a click. Deleting one can be undone from the message that follows, and so can a type change that removes a question's options.",
+        "Once the database is connected, changes save on their own a moment after you stop typing, and the bar at the top says when they're saved.",
+        "If the same form is saved in another tab, saving here stops with a message rather than overwrite the newer work.",
+        "Anything that stops a save, such as a question with no title, is shown in red where it is. Anything that only stops publishing is listed in amber and marked on the question.",
+        "On a tablet or phone, the question types are in a menu and the settings slide in from the side.",
+        "In preview mode, “Try the builder” on the Create form page opens the builder with your title: everything works except saving.",
+      ],
+      improved: [
+        "Creating a form now opens the builder straight away, ready for the first question.",
+        "The “Edit form” button on a form's page now works. A live form gets a new draft first, and people keep answering the live version meanwhile.",
+        "The breadcrumbs at the top show where you are in the builder: Forms, the form, then Edit.",
+      ],
+      docs: ["The folder guide lists the builder's parts and the steps for adding a question type."],
+    },
+  },
+  {
     version: "0.3.4",
     date: "2026-12-09",
     phase: 3,
@@ -273,6 +300,6 @@ export const releases: readonly Release[] = [
 export const upNext: UpNext | null = {
   phase: 3,
   summary:
-    "Building forms by drag and drop with all 16 question types, autosave, a phone and desktop preview, and publishing versions with a summary of what changed.",
+    "Drag and drop in the builder, duplicating questions and keyboard shortcuts; then a preview on a phone and a computer, and publishing versions with a summary of what changed.",
   needs: null,
 }

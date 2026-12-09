@@ -149,21 +149,32 @@ export interface Crumb {
   href: Route | null
 }
 
-/** Sub-pages with a name of their own: the actions, which live under a module. */
-const subPageTitles = new Map<string, string>(navActions.map((action) => [action.href, action.title]))
+/** Sub-pages with a name of their own: the actions, which live under a module, and a few more. */
+const subPageTitles = new Map<string, string>([
+  ...navActions.map((action): [string, string] => [action.href, action.title]),
+  ["/admin/forms/try", "Try the builder"],
+])
+
+/** Pages of a record, by their last segment: /admin/forms/<id>/edit. */
+const recordPageTitles = new Map<string, string>([["edit", "Edit"]])
 
 /**
  * Breadcrumbs for an admin path: the module, then the sub-page. Unknown
  * trailing segments (record IDs) are shown as "Details" until their page
- * supplies a name.
+ * supplies a name; a record's own pages (its editor) come after it.
  */
 export function breadcrumbsFor(pathname: string): Crumb[] {
   const path = pathname.replace(/\/+$/, "") || "/"
   const item = activeNavItem(path)
   if (!item) return []
   if (path === item.href) return [{ title: item.title, href: null }]
-  return [
-    { title: item.title, href: item.href },
-    { title: subPageTitles.get(path) ?? "Details", href: null },
-  ]
+  const parent: Crumb = { title: item.title, href: item.href }
+  const named = subPageTitles.get(path)
+  if (named) return [parent, { title: named, href: null }]
+  const [record, page, ...rest] = path.slice(item.href.length + 1).split("/")
+  const pageTitle = page === undefined ? undefined : recordPageTitles.get(page)
+  if (record && pageTitle && rest.length === 0) {
+    return [parent, { title: "Details", href: `${item.href}/${record}` as Route }, { title: pageTitle, href: null }]
+  }
+  return [parent, { title: "Details", href: null }]
 }

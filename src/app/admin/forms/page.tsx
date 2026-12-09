@@ -48,7 +48,12 @@ async function FormsContent({ searchParams }: { searchParams: PageProps<"/admin/
         className={card}
         icon={FileText}
         title="No forms in preview mode"
-        description="Forms are kept in the database, which isn't connected yet. Once it is, your forms are listed here with their status, questions and responses."
+        description="Forms are kept in the database, which isn't connected yet. Once it is, your forms are listed here with their status, questions and responses. Meanwhile you can try the builder: everything works except saving."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/admin/forms/try">Try the builder</Link>
+          </Button>
+        }
       />
     )
   }

@@ -1,6 +1,7 @@
 "use client"
 
 import { Eye, ListPlus, Send, type LucideIcon } from "lucide-react"
+import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, useTransition, type FormEvent } from "react"
@@ -29,8 +30,8 @@ const NEXT_STEPS: { icon: LucideIcon; title: string; text: string; phase: number
   {
     icon: ListPlus,
     title: "Add questions",
-    text: "Drag in any of the 16 question types and set their rules.",
-    phase: 3,
+    text: "Choose from 16 question types and set the rules for each answer.",
+    phase: null,
   },
   { icon: Eye, title: "Preview it", text: "See it as people will, on a phone or a computer.", phase: 3 },
   {
@@ -65,11 +66,27 @@ export function CreateForm({
 
   const shownSlug = slugEdited ? slug : title.trim() ? slugFromTitle(title) : ""
   const fieldError = (field: InputName) => error?.fieldErrors?.[field]
-  const disabled = preview || pending
+  const disabled = pending
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
+    if (preview) {
+      // Nothing can be created without the database: the builder opens with this title, unsaved.
+      if (!title.trim()) {
+        setError({
+          code: "invalid",
+          message: "Give the form a title.",
+          fieldErrors: { title: "Give the form a title." },
+        })
+        return
+      }
+      const query = new URLSearchParams({ title: title.trim() })
+      const description = String(data.get("description") ?? "").trim()
+      if (description) query.set("description", description)
+      router.push(`/admin/forms/try?${query}` as Route)
+      return
+    }
     startTransition(async () => {
       const result = await createForm({
         title,
@@ -82,7 +99,7 @@ export function CreateForm({
         return
       }
       toast.success(`“${title.trim()}” is created.`)
-      router.push(`/admin/forms/${result.data.formId}`)
+      router.push(`/admin/forms/${result.data.formId}/edit`)
     })
   }
 
@@ -93,8 +110,9 @@ export function CreateForm({
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,42rem)_minmax(0,18rem)] xl:gap-10">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {preview ? (
-          <Notice tone="warning" title="Preview mode">
-            Forms can&apos;t be created until the database is connected.
+          <Notice tone="info" title="Preview mode">
+            Forms can&apos;t be saved until the database is connected. You can still try the builder with this title:
+            everything works except saving.
           </Notice>
         ) : null}
         {error && !error.fieldErrors ? <Notice tone="danger">{error.message}</Notice> : null}
@@ -212,7 +230,7 @@ export function CreateForm({
             </Button>
             <Button type="submit" disabled={disabled}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
-              Create form
+              {preview ? "Try the builder" : "Create form"}
             </Button>
           </CardFooter>
         </Card>

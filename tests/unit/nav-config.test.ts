@@ -63,6 +63,19 @@ describe("admin navigation", () => {
       { title: "Details", href: null },
     ])
     expect(breadcrumbsFor("/admin/forms/")).toEqual([{ title: "Forms", href: null }])
+    expect(breadcrumbsFor("/admin/forms/try")).toEqual([
+      { title: "Forms", href: "/admin/forms" },
+      { title: "Try the builder", href: null },
+    ])
+    expect(breadcrumbsFor("/admin/forms/abc/edit")).toEqual([
+      { title: "Forms", href: "/admin/forms" },
+      { title: "Details", href: "/admin/forms/abc" },
+      { title: "Edit", href: null },
+    ])
+    expect(breadcrumbsFor("/admin/forms/abc/somewhere")).toEqual([
+      { title: "Forms", href: "/admin/forms" },
+      { title: "Details", href: null },
+    ])
     expect(breadcrumbsFor("/login")).toEqual([])
   })
 })

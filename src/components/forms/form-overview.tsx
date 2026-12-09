@@ -1,7 +1,7 @@
 import { History, Inbox, ListChecks, PencilLine, Radio, type LucideIcon } from "lucide-react"
+import Link from "next/link"
 
 import { Notice } from "@/components/feedback/notice"
-import { PhasePill } from "@/components/feedback/phase-pill"
 import { FormActionsMenu } from "@/components/forms/form-actions-menu"
 import { FormStatusBadge, VersionStatusBadge } from "@/components/forms/form-status-badge"
 import { PageHeader } from "@/components/layout/page-header"
@@ -46,11 +46,19 @@ export function FormOverviewView({ form, region }: { form: FormOverview; region:
               trigger="button"
               form={{ id: form.id, title: form.title, status: form.status, hasLiveVersion: live !== null }}
             />
-            <PhasePill phase={3} />
-            <Button disabled>
-              <PencilLine data-icon="inline-start" aria-hidden />
-              Edit form
-            </Button>
+            {form.status === "archived" ? (
+              <Button disabled title="Restore the form to edit it">
+                <PencilLine data-icon="inline-start" aria-hidden />
+                Edit form
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href={`/admin/forms/${form.id}/edit`}>
+                  <PencilLine data-icon="inline-start" aria-hidden />
+                  Edit form
+                </Link>
+              </Button>
+            )}
           </>
         }
       />
