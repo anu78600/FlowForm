@@ -29,7 +29,7 @@ export function WelcomeHero({
   return (
     <section
       aria-labelledby="overview-heading"
-      className="relative isolate overflow-hidden rounded-2xl bg-card shadow-xs ring-1 ring-border"
+      className="relative isolate overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-border"
     >
       <div
         aria-hidden
@@ -77,7 +77,7 @@ function SetupMeter({ progress }: { progress: HeroProgress | null }) {
   const done = progress?.done ?? 0
 
   return (
-    <div className="w-full shrink-0 rounded-xl bg-card/90 p-5 shadow-sm ring-1 ring-border backdrop-blur-sm lg:w-80">
+    <div className="w-full shrink-0 rounded-lg bg-card/90 p-5 shadow-sm ring-1 ring-border backdrop-blur-sm lg:w-80">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold">Setup</p>
         <p className="text-sm text-muted-foreground tabular-nums">

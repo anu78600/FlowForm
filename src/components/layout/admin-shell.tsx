@@ -9,6 +9,7 @@ import { getSettings, SETTINGS_DEFAULTS } from "@/server/queries/settings"
 
 import { AppSidebar } from "./app-sidebar"
 import { PreviewBanner } from "./preview-banner"
+import { MAIN_CONTENT_ID, SkipLink } from "./skip-link"
 import { TopBar } from "./top-bar"
 import type { MenuUser } from "./user-menu"
 import type { Workspace } from "./workspace-card"
@@ -47,11 +48,19 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
+      <SkipLink />
       <AppSidebar workspace={workspace} />
       <SidebarInset className="min-w-0 bg-background">
         <TopBar user={menuUser} environment={getEnvironmentLabel()} />
         {user.status === "preview" ? <PreviewBanner /> : null}
-        <div className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">{children}</div>
+        {/* scroll-mt clears the sticky top bar when the skip link jumps here */}
+        <div
+          id={MAIN_CONTENT_ID}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] flex-1 scroll-mt-14 p-4 outline-none lg:p-6"
+        >
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

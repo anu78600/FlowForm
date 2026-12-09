@@ -3,7 +3,7 @@
 > Updated at the end of every step. An item is ticked only when it works and has been verified, not when it has merely been written.
 > `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-**Last updated:** 9 Dec 2026 · **Current phase:** 2, New look and general-purpose product (step 1 next). Phase 1's live checks wait for the Supabase project.
+**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (next). Phase 2 is done. Phase 3 needs the Supabase dev project, which also finishes Phase 1's live checks.
 
 The plan has 10 phases ([05](05-development-plan.md)). It replaces plan v1 of 8 Dec 2026, whose Phases 0 and 1 are now Phase 1 below.
 
@@ -47,7 +47,7 @@ Waiting for your Supabase project:
 - [x] 3. App shell: dark sidebar, new navigation groups, translucent top bar, ⌘K command palette
 - [x] 4. Overview and empty states
 - [x] 5. Sign-in, settings, People & access, audit log
-- [ ] 6. General-purpose wording, design-system doc v2, screenshots, all checks pass
+- [x] 6. General-purpose wording, design-system doc v2 ([04](04-design-system.md)), a skip link, screenshots, all checks pass
 
 ## Phase 3: Form builder
 - [ ] Forms list, create form, form overview
@@ -144,6 +144,6 @@ Waiting for your Supabase project:
 | 8 Dec 2026 | Code lives at github.com/anu78600/FlowForm; changes are committed and pushed to `main` automatically | Agreed |
 | 9 Dec 2026 | Scope widened: FormFlow is a general-purpose form and survey platform (any survey, any question type, several formats). Construction site reporting stays as one use case and a template | Agreed (your request) |
 | 9 Dec 2026 | Development plan v2: 10 phases, each split into small steps that are committed and pushed as they pass their checks | Agreed (your request) |
-| 9 Dec 2026 | The interface is redesigned in Phase 2 (indigo brand colour, ink-dark sidebar, Plus Jakarta Sans), with every colour pair checked for contrast | Planned; you review it at the end of Phase 2 |
+| 9 Dec 2026 | The interface is redesigned in Phase 2 (indigo brand colour, ink-dark sidebar, Plus Jakarta Sans), with every colour pair checked for contrast | Built: design system v2, "Iris & Ink" ([04](04-design-system.md)). Waiting for your review |
 | 9 Dec 2026 | General forms first (sharing and responses in Phase 5), then recurring site reporting (Phase 6), on one submission engine | Proposed, change any time |
 | 9 Dec 2026 | Question types grow from 16 to 26 in Phase 4 | Proposed, change any time |

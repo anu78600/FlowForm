@@ -9,8 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 export function AdminShellSkeleton() {
   return (
     <div className="flex min-h-svh" aria-busy="true" aria-label="Loading">
-      {/* The ink sidebar, from the same breakpoint as the real one (md) */}
-      <div className="hidden w-(--sidebar-width) shrink-0 flex-col bg-sidebar [--sidebar-width:15.5rem] md:flex">
+      {/* The ink sidebar, from the same breakpoint as the real one (lg, 1024 px) */}
+      <div className="hidden w-(--sidebar-width) shrink-0 flex-col bg-sidebar [--sidebar-width:15.5rem] lg:flex">
         <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3">
           <Skeleton className="size-8 rounded-[0.5625rem] bg-sidebar-accent" />
           <Skeleton className="h-4 w-24 bg-sidebar-accent" />
@@ -53,10 +53,10 @@ export function PageSkeleton() {
 export function OverviewSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-64 rounded-2xl lg:h-56" />
+      <Skeleton className="h-64 rounded-xl lg:h-56" />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-28 rounded-xl sm:h-32" />
+          <Skeleton key={i} className="h-28 rounded-lg sm:h-32" />
         ))}
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-3">

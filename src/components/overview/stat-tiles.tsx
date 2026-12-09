@@ -23,7 +23,7 @@ export function StatTiles({ tiles, locale }: { tiles: StatTile[]; locale: string
           <li key={tile.href}>
             <Link
               href={tile.href}
-              className="group flex h-full flex-col justify-between gap-4 rounded-xl bg-card p-4 shadow-xs ring-1 ring-border transition-shadow duration-150 hover:shadow-md hover:ring-border-strong sm:gap-5 sm:p-5"
+              className="group flex h-full flex-col justify-between gap-4 rounded-lg bg-card p-4 shadow-xs ring-1 ring-border transition-shadow duration-150 hover:shadow-md hover:ring-border-strong sm:gap-5 sm:p-5"
             >
               <span className="flex items-center justify-between gap-3">
                 <span className="text-sm font-medium text-text-secondary">{tile.label}</span>

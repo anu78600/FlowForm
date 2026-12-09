@@ -58,9 +58,9 @@ const PAIRS = [
   // Sidebar
   ["sidebar-foreground", "sidebar", TEXT, "navigation items"],
   ["sidebar-foreground", "sidebar-accent", TEXT, "navigation items, hovered"],
-  ["sidebar-accent-foreground", "sidebar-accent", TEXT, "the current navigation item"],
+  ["sidebar-accent-foreground", "sidebar-accent", TEXT, "hovered navigation items"],
   ["sidebar-muted-foreground", "sidebar", TEXT, "navigation group labels"],
-  ["sidebar-muted-foreground", "sidebar-accent", TEXT, "workspace status line"],
+  ["sidebar-muted-foreground", "sidebar-accent", TEXT, "group labels and the workspace status line, hovered"],
   ["sidebar-active-foreground", "sidebar-active", TEXT, "the current navigation item"],
   ["sidebar-primary-foreground", "sidebar-primary", TEXT, "text on brand fills in the sidebar"],
   ["primary-foreground", "sidebar", TEXT, "white text in the sidebar (logo, workspace name)"],
