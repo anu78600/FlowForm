@@ -202,6 +202,8 @@ erDiagram
 
 Adding a question type requires code anyway (a renderer and a settings panel), so the one-line enum migration that goes with it is acceptable.
 
+**Planned for Phase 4 (migration 10):** `linear_scale`, `nps`, `matrix`, `ranking`, `slider`, `image_choice`, `signature`, `location`, `url` and `hidden`, which makes 26 types in all.
+
 ---
 
 ## 4. Tables
@@ -799,12 +801,14 @@ Phase 1 creates migrations 01–08. Later phases add the functions they need.
 | `…_06_audit.sql` | `audit_logs`, append-only trigger, `write_audit`, row-change audit triggers (secret columns stored as `"[redacted]"`, noise columns such as `last_used_at` ignored), `log_admin_event`, `record_auth_event` | 1 |
 | `…_07_security.sql` | Enable RLS, policies, grants and revokes, default privileges | 1 |
 | `…_08_storage.sql` | Buckets and storage policies | 1 |
-| `…_09_form_functions.sql` | Builder and versioning functions | 2 |
-| `…_10_master_data_functions.sql` | Site import and period generation | 3 |
-| `…_11_public_functions.sql` | Public functions and the rate limiter | 4 |
-| `…_12_response_functions.sql` | Correction, move and status functions | 5 |
-| `…_13_analytics.sql` | Analytics and dashboard functions | 6 |
+| `…_09_form_functions.sql` | Builder and versioning functions | 3 |
+| `…_10_question_types_and_design.sql` | The ten new question types, form formats and design settings, templates | 4 |
+| `…_11_public_functions.sql` | Public functions, the rate limiter and upload cleanup | 5 |
+| `…_12_master_data_functions.sql` | People and site import, period generation | 6 |
+| `…_13_response_functions.sql` | Correction, move and status functions | 7 |
+| `…_14_analytics.sql` | Analytics and dashboard functions | 8 |
+| `…_15_automation.sql` | Alert settings, audit-log retention, scheduled-job bookkeeping | 9 |
 
-`supabase/seed.sql` holds **development data only** (empty in Phase 1; sample sites and periods arrive in Phase 3). It is loaded only by `supabase db reset` on a local stack, never in production, and no production component ever reads hardcoded data. The form categories are created by migration 04, not the seed.
+`supabase/seed.sql` holds **development data only** (empty in Phase 1; sample sites and periods arrive in Phase 6). It is loaded only by `supabase db reset` on a local stack, never in production, and no production component ever reads hardcoded data. The form categories are created by migration 04, not the seed.
 
 The migrations are tested offline: `npm run test:db` applies all of them to an in-process PostgreSQL (PGlite) with a small Supabase shim (`auth.users`, `auth.uid()`, roles, `storage`), then checks the RLS matrix, grants, integrity rules and audit capture. No Docker or Supabase project is needed.

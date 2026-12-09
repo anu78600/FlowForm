@@ -32,7 +32,7 @@ async function CreateFormContent() {
       noun={["form", "forms"]}
       existing={null}
       description="You'll drag in questions, set validation and conditional logic, preview on a phone frame, and publish when it's ready."
-      phase={2}
+      phase={3}
       phaseText="Creating forms arrives with the form builder"
     />
   )

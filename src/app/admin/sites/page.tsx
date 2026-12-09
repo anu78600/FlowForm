@@ -48,8 +48,8 @@ async function SitesContent() {
           </Button>
         </div>
       }
-      phase={3}
-      phaseText="Site management and import arrive with sites and in-charges"
+      phase={6}
+      phaseText="Site management and import arrive with recurring reports"
     />
   )
 }

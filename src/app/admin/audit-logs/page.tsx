@@ -96,7 +96,7 @@ async function AuditContent() {
       </div>
       <p className="text-xs text-muted-foreground">
         Showing the latest {Math.min(entries.length, LIMIT)} entries, in {settings.timezone} time. Search, filters and
-        export arrive in Phase 7.
+        export arrive in Phase 9.
       </p>
     </div>
   )

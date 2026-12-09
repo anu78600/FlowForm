@@ -42,7 +42,7 @@ async function FormsContent() {
           Create form
         </Button>
       }
-      phase={2}
+      phase={3}
       phaseText="The form list and builder arrive with the form builder"
     />
   )

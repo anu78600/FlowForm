@@ -45,7 +45,7 @@ Variable names follow shadcn/ui conventions, so components pick them up without 
 
 Two values were changed after measurement. The muted grey was darkened from `#64748b` (4.44:1 on the canvas, which fails) to `#5f6b7d`. Control borders were darkened from the common `#94a3b8` (2.56:1, which fails) to `#858fa0`. Light grey input borders are typical of modern UI kits, but they fail WCAG and are hard to see outdoors.
 
-### 2.2 Interface tokens, dark theme (optional, Phase 7)
+### 2.2 Interface tokens, dark theme (optional, Phase 9)
 
 | Token | Hex | Measured contrast |
 |---|---|---|
@@ -248,7 +248,7 @@ Built on shadcn/ui (Radix primitives, owned source) and restyled with the tokens
 | Actions | Button (primary, secondary, outline, ghost, destructive, link; sizes small, default, large), Icon button, Dropdown menu, Copy button |
 | Inputs | Input, Textarea, Select, Combobox (search: site picker, filters), Checkbox, Radio group, Switch, Date picker (admin), native date and time inputs (respondent), Slider (percentage, optional), File drop zone |
 | Display | Card, Badge, **StatusBadge** (icon + label), Tooltip, Avatar, Separator, Kbd, Code (site IDs, references) |
-| Navigation | Sidebar, Breadcrumb, Tabs, Pagination, Command menu (⌘K quick jump: optional, Phase 6) |
+| Navigation | Sidebar, Breadcrumb, Tabs, Pagination, Command menu (⌘K quick jump, Phase 2) |
 | Overlays | Dialog, **AlertDialog** (confirmations), Sheet, Popover, Toast (sonner) |
 | Data | **DataTable** (sorting, column visibility, row actions, server pagination, URL-synced filters), **FilterBar**, **KpiTile**, **ChartCard** (title, subtitle, chart, "View as table", CSV), Meter, Segmented bar |
 | Feedback | Skeleton, **EmptyState**, **ErrorState**, inline Alert, Progress |

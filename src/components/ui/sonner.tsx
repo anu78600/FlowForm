@@ -3,7 +3,7 @@
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
-// Light theme only for now (dark mode is planned for Phase 7).
+// Light theme only for now (dark mode is planned for Phase 9).
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner

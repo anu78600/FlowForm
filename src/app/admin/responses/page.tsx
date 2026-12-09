@@ -42,8 +42,8 @@ async function ResponsesContent() {
           Export to Excel
         </Button>
       }
-      phase={5}
-      phaseText="Respondents can submit from Phase 4; this table, review and exports arrive with response management"
+      phase={7}
+      phaseText="Respondents can submit from Phase 5; this table, review and exports arrive with responses and exports"
     />
   )
 }

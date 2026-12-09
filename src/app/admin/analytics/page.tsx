@@ -32,8 +32,8 @@ async function AnalyticsContent() {
       noun={["report", "reports"]}
       existing={null}
       description="Once weekly reports come in, this page shows completion trends, the spread of progress across sites, the lowest ten sites and the most common issues, each with a table view."
-      phase={6}
-      phaseText="Charts arrive with the dashboard and analytics"
+      phase={8}
+      phaseText="Charts arrive with analytics and dashboards"
     />
   )
 }

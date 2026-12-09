@@ -1,8 +1,8 @@
 # FormFlow
 
-Survey and weekly-reporting platform for a construction company with about 260 sites. Administrators build versioned forms, manage sites, in-charges and weekly reporting periods, and analyse the results. In-charges submit one report per site per period from their phones, through personal links. A second report for the same site, form and period is refused by the database itself.
+A professional platform for building forms and surveys of any kind: feedback, registrations, assessments, inspections and recurring reports. You choose the question types and the layout, share a form by link, QR code or personal invitation, and analyse the answers. Forms are versioned, every answer is checked on the server, and the database itself enforces the rules. That includes the rule for recurring site reports, such as weekly progress reports from construction sites: one report per site per reporting period.
 
-**Status:** Phase 1, step 1a (offline foundation) is done. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is built and verified, and [docs/05-development-plan.md](docs/05-development-plan.md) for the plan.
+**Status:** being built in 10 phases. Phase 1 (foundation and secure admin access) is built, and its live checks wait for the Supabase project. Phase 2 (the new design) is next. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is built and verified, and [docs/05-development-plan.md](docs/05-development-plan.md) for the plan.
 
 | Area | Technology |
 |---|---|
@@ -36,13 +36,13 @@ Copy `.env.example` to `.env.local` and fill it in. `.env.local` is git-ignored.
 |---|---|---|
 | `SUPABASE_URL` | Supabase dashboard → Project Settings → API ("Project URL") | Everything |
 | `SUPABASE_PUBLISHABLE_KEY` | Same page, "Publishable key" (`sb_publishable_…`) | Administrator sessions (with row level security) |
-| `SUPABASE_SECRET_KEY` | Same page, "Secret keys" (`sb_secret_…`) | Server only: sign-in audit events now, respondent submissions from Phase 4 |
+| `SUPABASE_SECRET_KEY` | Same page, "Secret keys" (`sb_secret_…`) | Server only: sign-in audit events now, respondent submissions from Phase 5 |
 | `APP_URL` | Your address, e.g. `https://forms.yourcompany.com` | Links in emails and share links. Defaults to localhost, or the Vercel URL on Vercel |
-| `RESPONDENT_SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET` | Generate with `npm run secrets:generate` | Phase 4 onwards |
+| `RESPONDENT_SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET` | Generate with `npm run secrets:generate` | Phase 5 onwards |
 
 None of the variables use the `NEXT_PUBLIC_` prefix, so none reach the browser. `npm run check:bundle` verifies this on every build.
 
-## 3. Connect Supabase (step 1b)
+## 3. Connect Supabase (finishes Phase 1)
 
 1. **Create a project** at [supabase.com](https://supabase.com). For India, choose the Mumbai region (`ap-south-1`). The free plan is fine for development; production needs the Pro plan, because free projects pause when idle and have no backups.
 2. **Fill in `.env.local`** with the URL, publishable key and secret key (section 2).
@@ -99,7 +99,7 @@ Every push to `main` deploys to production, and other branches get preview deplo
 ## 6. Security model in brief
 
 - **Administrators** sign in with Supabase Auth. Every query runs with their session, so PostgreSQL row level security applies. The rules are checked again in the database, not only in the interface.
-- **Respondents** never get database access. From Phase 4 they submit only through server functions that validate every answer, enforce the one-report rule atomically and rate-limit requests.
+- **Respondents** never get database access. From Phase 5 they submit only through server functions that validate every answer, enforce the one-report rule atomically and rate-limit requests.
 - The **secret key** is used in one place (`src/server/supabase/public-rpc.ts`), which can call an allow-list of database functions and nothing else.
 - Every change and sign-in is written to an **append-only audit log** with the user, time, IP address and request ID. Secrets are stored as `[redacted]`.
 - Files under `src/server` import `server-only`, so the build fails if one is pulled into browser code.
@@ -112,5 +112,5 @@ Every push to `main` deploys to production, and other branches get preview deplo
 | [02 Database](docs/02-database.md) | Schema, ERD, constraints, row level security, functions, migrations |
 | [03 Folder structure](docs/03-folder-structure.md) | Where code goes, conventions, dependencies |
 | [04 Design system](docs/04-design-system.md) | Colours, typography, layouts, components, charts ([visual preview](docs/design-preview.html)) |
-| [05 Development plan](docs/05-development-plan.md) | Phases, acceptance tests, credentials, decisions |
+| [05 Development plan](docs/05-development-plan.md) | The 10 phases, acceptance tests, what is needed from you and when, decisions |
 | [Progress](docs/PROGRESS.md) | What is done and verified, decision log |

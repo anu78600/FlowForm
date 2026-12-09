@@ -3,6 +3,8 @@
 > **Status:** proposal for approval · v1 · 8 Dec 2026
 > **Covers:** requirements analysis, system architecture, key flows, design decisions, analytics method, security, non-functional targets, stack.
 > **Related:** [Database](02-database.md) · [Folder structure](03-folder-structure.md) · [Design system](04-design-system.md) · [Development plan](05-development-plan.md) · [Progress](PROGRESS.md)
+>
+> **Scope update, 9 Dec 2026:** FormFlow is a general-purpose form and survey platform: any kind of survey, 26 question types, three form formats, themes and templates. Weekly reporting for about 260 construction sites stays the first recurring workload, and the source of the one-report-per-site-per-period rule, but it is now one use case among many. Phase numbers in this document follow the 10-phase plan in [05](05-development-plan.md).
 
 ---
 
@@ -26,13 +28,15 @@ Five ideas drive the design:
 
 | Area | Capabilities | Phase |
 |---|---|---|
-| Identity and access | Single super administrator with optional TOTP MFA; role checks in server code and RLS; respondents without accounts | 1, 4 |
-| Form design | Builder, 16 question types, validation, conditional logic, preview, drafts, versions, duplicate, archive | 2 |
-| Master data | Sites (260 to start; import and export), in-charges, site assignments, reporting cycles and periods | 3 |
-| Collection | Public and restricted links, QR code, access code, dynamic renderer, site picker, duplicate prevention, file uploads, confirmation | 4 |
-| Response management | Search, filters, response detail, corrections, Excel and CSV export | 5 |
-| Insight | Dashboard; analytics for completion, progress (simple and weighted), in-charges, trends and issues | 6 |
-| Assurance | Audit log, RLS test suite, rate limits, backups, deployment | 1 and 7 |
+| Identity and access | Single super administrator with optional TOTP MFA; role checks in server code and RLS; respondents without accounts | 1, 6 |
+| Look and feel | Design system v2, command palette, wording for any kind of form | 2 |
+| Form design | Builder, 26 question types, validation, conditional logic, three form formats, themes, templates, preview, drafts, versions, duplicate, archive | 3, 4 |
+| Master data | People (respondents), sites (260 to start; import and export), site assignments, reporting cycles and periods | 6 |
+| Collection | Public and restricted links, QR code, embed code, access code, dynamic renderer, site picker, duplicate prevention, file uploads, confirmation | 5, 6 |
+| Response management | Search, filters, response detail, corrections, Excel and CSV export | 7 |
+| Insight | Dashboard; a chart for every question type, including NPS; analytics for completion, progress (simple and weighted), in-charges, trends and issues | 8 |
+| Automation | Scheduled jobs, optional email alerts, audit-log viewer | 9 |
+| Assurance | Audit log, RLS test suite, rate limits, backups, deployment | 1 and 10 |
 
 ### 2.2 Gaps in the brief and how this design resolves them
 
@@ -52,7 +56,7 @@ Five ideas drive the design:
 | 12 | Mobile carriers share IP addresses (carrier-grade NAT), so strict per-IP limits would block genuine in-charges. | Per-IP limits are generous and paired with tighter limits per token and per form. Access-code attempts have their own strict limit. |
 | 13 | The sidebar has no home for reporting periods, which are a weekly operational task. | Add **Reporting periods** to the sidebar. |
 | 14 | Text typed by respondents can contain spreadsheet formulas, for example `=HYPERLINK(...)`. | Excel and CSV exports escape formula injection. |
-| 15 | The suggested roadmap builds the respondent experience (Phase 3) before sites and periods (Phase 4), so the submission pipeline would be built twice. | Swap them: master data becomes Phase 3 and the respondent experience Phase 4. Deploy to Vercel from Phase 1, not Phase 7. |
+| 15 | The suggested roadmap builds the respondent experience (Phase 3) before sites and periods (Phase 4), so the submission pipeline would be built twice. | Build the submission engine once, with the site and period rules included (Phase 5), and add the screens for people, sites and periods on top of it (Phase 6). |
 | 16 | Free hosting tiers: Vercel Hobby is limited to non-commercial use, and Supabase Free pauses idle projects and has no backups. | Develop on the free Supabase tier and run production on Supabase Pro and Vercel Pro (§9). |
 
 ### 2.3 Assumptions (please confirm or correct)
@@ -178,7 +182,7 @@ sequenceDiagram
 
 </details>
 
-- **Concurrency.** Two requests for the same site and period queue on the unique index. Exactly one commits, and the other receives `SITE_ALREADY_SUBMITTED`. An automated race test in Phase 4 proves this.
+- **Concurrency.** Two requests for the same site and period queue on the unique index. Exactly one commits, and the other receives `SITE_ALREADY_SUBMITTED`. An automated race test in Phase 5 proves this.
 - **Business outcomes are returned as codes, not raised as exceptions.** The codes are `SITE_ALREADY_SUBMITTED`, `PERIOD_CLOSED`, `FORM_CLOSED`, `SITE_NOT_ELIGIBLE`, `NOT_AUTHORISED`, `RATE_LIMITED`, `VALIDATION_FAILED` and `VERSION_RETIRED`. Because nothing is raised, the rate-limit counter and audit entry still commit when a submission is refused.
 - **Idempotency.** A retry carrying the same idempotency key receives the first result again.
 - **Division of validation.** The server checks answer content (types, required fields, ranges, conditional logic) with the same schema the browser uses. The database enforces everything that involves other rows or concurrency: form, period, site eligibility, uniqueness, and that each question belongs to the right version.
@@ -328,7 +332,7 @@ Configured per form: the progress question, simple or weighted aggregation, the 
 | Availability | Managed platforms only (Vercel and Supabase Pro); no server of our own to maintain |
 | Accessibility | WCAG 2.2 AA: everything keyboard-operable including drag-and-drop, visible focus, labelled fields, 4.5:1 text contrast and 3:1 for control borders (tokens already checked; see the design system) |
 | Browsers | Current Chrome, Edge, Safari and Firefox; Android Chrome and iOS Safari from 2023 onward |
-| Observability | Structured server logs with request IDs (Vercel); audit log for business events; optional Sentry in Phase 7 |
+| Observability | Structured server logs with request IDs (Vercel); audit log for business events; optional Sentry in Phase 10 |
 | Backup and recovery | Recovery point within 24 hours with daily backups, or minutes with the point-in-time recovery add-on; recovery time of a few hours; a restore drill before go-live |
 | Data retention | Responses kept indefinitely; abandoned uploads deleted after 24 hours; audit-log retention configurable (default: keep everything) |
 

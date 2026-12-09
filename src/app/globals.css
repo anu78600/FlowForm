@@ -5,7 +5,7 @@
 /*
  * FormFlow design tokens (docs/04-design-system.md §2–§4).
  * Every text/background pairing was measured for WCAG 2.2 AA contrast.
- * Dark mode is deferred to Phase 7; its tokens are listed in the design doc.
+ * Dark mode is deferred to Phase 9; its tokens are listed in the design doc.
  */
 
 @custom-variant dark (&:is(.dark *));

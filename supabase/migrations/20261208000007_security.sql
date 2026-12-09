@@ -79,7 +79,7 @@ grant update (full_name, role, is_active) on public.profiles to authenticated;
 grant select, insert on public.form_access_tokens to authenticated;
 grant update (revoked_at, revoked_by, expires_at) on public.form_access_tokens to authenticated;
 
--- Responses: read, plus review fields. Corrections go through functions (Phase 5).
+-- Responses: read, plus review fields. Corrections go through functions (Phase 7).
 grant select on
   public.submissions,
   public.submission_answers,

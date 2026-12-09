@@ -42,8 +42,8 @@ async function PeriodsContent() {
           Create reporting cycle
         </Button>
       }
-      phase={3}
-      phaseText="Reporting cycles arrive with sites and in-charges"
+      phase={6}
+      phaseText="Reporting cycles arrive with recurring reports"
     />
   )
 }

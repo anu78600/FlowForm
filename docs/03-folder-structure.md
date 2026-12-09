@@ -37,7 +37,7 @@
 │   │   │
 │   │   ├── admin/                          ── administrator area
 │   │   │   ├── layout.tsx                  Suspense + AdminShell (requireAdmin, sidebar, top bar)
-│   │   │   ├── page.tsx                    Overview (getting-started checklist until Phase 6)
+│   │   │   ├── page.tsx                    Overview (getting-started checklist until Phase 8)
 │   │   │   ├── error.tsx                   Error state with a reference to the server log
 │   │   │   ├── forms/
 │   │   │   │   ├── page.tsx                Forms list
@@ -88,7 +88,7 @@
 │   │   ├── csv.ts                          CSV writer with formula-injection escaping
 │   │   ├── dates.ts                        Timezone-aware formatting with Intl (no date library)
 │   │   ├── safe-redirect.ts                Only /admin paths are accepted after sign-in
-│   │   ├── validators/                     Shared Zod: auth, settings (Site ID, phone, slug from Phase 3)
+│   │   ├── validators/                     Shared Zod: auth, settings (slug from Phase 3; Site ID and phone from Phase 6)
 │   │   └── utils.ts                        cn() and small helpers
 │   │
 │   ├── server/                             Server-only code: every file starts with `import 'server-only'`
@@ -120,13 +120,13 @@
 ├── tests/
 │   ├── unit/                               Vitest: env, safe redirect, navigation, schemas (later: visibility, analytics, CSV, diff)
 │   ├── db/                                 Vitest + PGlite: every migration applied offline; RLS matrix, grants, integrity, audit
-│   ├── integration/                        Vitest against the dev Supabase project: race test, functions (Phase 4)
+│   ├── integration/                        Vitest against the dev Supabase project: race test, functions (Phase 5)
 │   └── e2e/                                Playwright: admin and respondent smoke flows (mobile viewport)
 │
 ├── .env.example                            Every variable, documented, no values
 ├── components.json                         shadcn configuration
 ├── eslint.config.mjs · next.config.ts · tsconfig.json · .prettierrc.json · .gitattributes
-├── vitest.config.mts · playwright.config.ts (Phase 7)
+├── vitest.config.mts · playwright.config.ts (Phase 9)
 ├── vercel.json                             Cron schedule
 └── README.md                               Install, environment, database, develop, deploy
 ```
@@ -181,7 +181,7 @@
 | Tables and charts | `@tanstack/react-table`, `recharts` (+ `react-is`) |
 | Files | `write-excel-file`, `read-excel-file`, `papaparse`, `qrcode` |
 | Guard | `server-only` |
-| Development | `typescript`, `@types/*`, `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`, `vitest`, `@electric-sql/pglite` (offline database tests), `@playwright/test` (Phase 7), `supabase` (CLI) |
+| Development | `typescript`, `@types/*`, `eslint`, `eslint-config-next`, `prettier`, `prettier-plugin-tailwindcss`, `vitest`, `@electric-sql/pglite` (offline database tests), `@playwright/test` (Phase 9), `supabase` (CLI) |
 
 The following are deliberately **not** used:
 - A global state library: the builder uses a reducer.

@@ -16,7 +16,7 @@ export default function OverviewPage() {
     <>
       <PageHeader
         title="Overview"
-        description="Get FormFlow ready for weekly site reporting. The live dashboard replaces this checklist in Phase 6."
+        description="Get FormFlow ready for weekly site reporting. The live dashboard replaces this checklist in Phase 8."
       />
       <Suspense fallback={<CardSkeleton rows={6} />}>
         <SetupChecklist />
@@ -46,7 +46,7 @@ function buildSteps(progress: SetupProgress | null): Step[] {
       detail: "Import every site from Excel with its Site ID, region and contract value.",
       href: "/admin/sites",
       status: p && { done: p.sites > 0, summary: plural(p.sites, "active site", "active sites") },
-      phase: 3,
+      phase: 6,
     },
     {
       title: "Add in-charges and assign their sites",
@@ -56,14 +56,14 @@ function buildSteps(progress: SetupProgress | null): Step[] {
         done: p.respondents > 0 && p.assignments > 0,
         summary: `${plural(p.respondents, "in-charge", "in-charges")}, ${plural(p.assignments, "assignment", "assignments")}`,
       },
-      phase: 3,
+      phase: 6,
     },
     {
       title: "Create the weekly reporting periods",
       detail: "Monday to Sunday, due Sunday 23:59, late reports accepted until Tuesday 12:00.",
       href: "/admin/periods",
       status: p && { done: p.periods > 0, summary: plural(p.periods, "period", "periods") },
-      phase: 3,
+      phase: 6,
     },
     {
       title: "Build and publish the weekly site report form",
@@ -73,21 +73,21 @@ function buildSteps(progress: SetupProgress | null): Step[] {
         done: p.publishedForms > 0,
         summary: `${plural(p.forms, "form", "forms")}, ${p.publishedForms.toLocaleString("en-IN")} published`,
       },
-      phase: 2,
+      phase: 3,
     },
     {
       title: "Send each in-charge their personal link",
       detail: "Copy the links or export them for WhatsApp.",
       href: "/admin/users",
       status: p && { done: p.activeLinks > 0, summary: plural(p.activeLinks, "active link", "active links") },
-      phase: 4,
+      phase: 6,
     },
     {
       title: "Collect the first reports",
       detail: "One report per site per week; a second one for the same site and week is refused.",
       href: "/admin/responses",
       status: p && { done: p.submissions > 0, summary: plural(p.submissions, "report", "reports") },
-      phase: 4,
+      phase: 5,
     },
   ]
 }

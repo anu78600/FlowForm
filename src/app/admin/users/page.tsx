@@ -135,8 +135,8 @@ async function InCharges() {
           Add in-charge
         </Button>
       }
-      phase={3}
-      phaseText="In-charges and site assignments arrive with sites"
+      phase={6}
+      phaseText="In-charges and site assignments arrive with people and recurring reports"
     />
   )
 }
@@ -151,8 +151,8 @@ async function PersonalLinks() {
       noun={["personal link", "personal links"]}
       existing={existing}
       description="Each in-charge gets a private link to a restricted form that only shows their own sites. Copy it, export the list for WhatsApp, or revoke it."
-      phase={4}
-      phaseText="Personal links arrive with the respondent experience"
+      phase={6}
+      phaseText="Personal links arrive with people and recurring reports"
     />
   )
 }
