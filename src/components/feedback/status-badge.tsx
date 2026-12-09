@@ -8,7 +8,7 @@ export type StatusTone = "neutral" | "primary" | "success" | "warning" | "danger
 
 const toneClass: Record<StatusTone, string> = {
   neutral: "bg-neutral-bg text-neutral",
-  primary: "bg-accent text-accent-foreground",
+  primary: "bg-primary-soft text-primary-soft-foreground",
   success: "bg-success-bg text-success",
   warning: "bg-warning-bg text-warning",
   danger: "bg-danger-bg text-danger",

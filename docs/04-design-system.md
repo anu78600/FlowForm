@@ -1,6 +1,6 @@
 # FormFlow: UI/UX design system
 
-> **Status:** proposal for approval · v1 · 8 Dec 2026
+> **Status:** v1 · 8 Dec 2026. **Being replaced by v2 ("Iris & Ink") during Phase 2**: indigo brand colour, ink neutrals, Plus Jakarta Sans and Geist Mono, 12 px cards. Until this document is rewritten in Phase 2 step 6, the source of truth for colours is `src/app/globals.css`, and `npm run check:contrast` checks every pair for WCAG AA.
 > **Direction:** calm, precise, data-first, drawing on Linear, Stripe Dashboard and Notion. Light theme by default; dark theme optional.
 > Every colour pairing below was **measured, not eyeballed**. Text contrast follows WCAG 2.x ratios, and the chart palette passed a colour-blindness validator for both light and dark surfaces.
 > **Visual preview:** [design-preview.html](design-preview.html). Open it in a browser to see these tokens applied to the Overview screen and the mobile form, with sample data.

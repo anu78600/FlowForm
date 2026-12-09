@@ -14,12 +14,13 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:bundle",
+    "check": "npm run typecheck && npm run lint && npm run check:contrast && npm run test && npm run build && npm run check:bundle",
     "db:types:offline": "node scripts/generate-db-types.mts",
     "db:types": "supabase gen types typescript --linked --schema public > src/types/database.ts",
     "db:push": "supabase db push",
     "secrets:generate": "node scripts/generate-secrets.mjs",
-    "check:bundle": "node scripts/check-client-bundle.mjs"
+    "check:bundle": "node scripts/check-client-bundle.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

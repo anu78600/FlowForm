@@ -35,7 +35,7 @@ export function NavMain() {
                       asChild
                       isActive={isActive}
                       tooltip={item.title}
-                      className="text-sidebar-foreground data-active:bg-accent data-active:text-accent-foreground data-active:hover:bg-accent"
+                      className="text-sidebar-foreground data-active:bg-primary-soft data-active:font-semibold data-active:text-primary-soft-foreground data-active:hover:bg-primary-soft"
                     >
                       <Link
                         href={item.href}

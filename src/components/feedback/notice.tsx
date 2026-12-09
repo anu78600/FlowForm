@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 type Tone = "info" | "success" | "warning" | "danger"
 
 const tones: Record<Tone, { icon: LucideIcon; className: string }> = {
-  info: { icon: Info, className: "border-primary/20 bg-accent text-accent-foreground" },
+  info: { icon: Info, className: "border-primary/20 bg-primary-soft text-primary-soft-foreground" },
   success: { icon: CircleCheck, className: "border-success/20 bg-success-bg text-success" },
   warning: { icon: TriangleAlert, className: "border-warning/25 bg-warning-bg text-warning" },
   danger: { icon: CircleAlert, className: "border-danger/20 bg-danger-bg text-danger" },

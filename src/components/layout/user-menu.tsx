@@ -40,7 +40,7 @@ export function UserMenu({ user }: { user: MenuUser }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label={`Account menu for ${label}`}>
           <Avatar className="size-7">
-            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
+            <AvatarFallback className="bg-primary-soft text-xs font-semibold text-primary-soft-foreground">
               {initials(user)}
             </AvatarFallback>
           </Avatar>

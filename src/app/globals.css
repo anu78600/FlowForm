@@ -3,16 +3,18 @@
 @import "shadcn/tailwind.css";
 
 /*
- * FormFlow design tokens (docs/04-design-system.md §2–§4).
- * Every text/background pairing was measured for WCAG 2.2 AA contrast.
- * Dark mode is deferred to Phase 9; its tokens are listed in the design doc.
+ * FormFlow design tokens, v2 "Iris & Ink" (docs/04-design-system.md).
+ * Every text and colour pair the interface uses is checked for WCAG 2.2 AA
+ * contrast by `npm run check:contrast`, which reads the hex values in :root.
+ * Keep :root colours as six-digit hex so the check can read them.
+ * Dark mode is deferred to Phase 9.
  */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --font-sans: var(--font-jakarta), system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
   --font-heading: var(--font-sans);
 
   --color-background: var(--background);
@@ -24,6 +26,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -32,9 +36,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-selection: var(--selection);
 
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
@@ -63,6 +69,7 @@
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
@@ -70,62 +77,69 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Radius: controls 6 px, cards 8 px, dialogs and sheets 12 px */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 2);
-  --radius-3xl: calc(var(--radius) * 2.5);
-  --radius-4xl: calc(var(--radius) * 3);
+  /* Radius: chips 6 px, controls 8 px, cards 12 px, dialogs 16 px, badges pill */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
 
-  /* Borders separate things; shadows only lift overlays */
-  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
-  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08);
-  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.12);
+  /* Layered shadows, tinted with the ink colour. Cards use xs; menus md-lg; dialogs xl. */
+  --shadow-xs: 0 1px 2px rgb(13 17 38 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(13 17 38 / 0.08), 0 1px 2px rgb(13 17 38 / 0.04);
+  --shadow-md: 0 4px 8px -2px rgb(13 17 38 / 0.08), 0 2px 4px -2px rgb(13 17 38 / 0.04);
+  --shadow-lg: 0 12px 16px -4px rgb(13 17 38 / 0.08), 0 4px 6px -2px rgb(13 17 38 / 0.03);
+  --shadow-xl: 0 20px 24px -4px rgb(13 17 38 / 0.08), 0 8px 8px -4px rgb(13 17 38 / 0.03);
+  --shadow-2xl: 0 24px 48px -12px rgb(13 17 38 / 0.18);
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  /* Surfaces */
-  --background: #f6f7f9;
+  /* Surfaces: a cool canvas, white cards */
+  --background: #f5f6fa;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0d1126;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --muted: #f1f3f6;
-  --secondary: #f1f3f6;
-  --secondary-foreground: #0f172a;
-  --border: #e3e7ed;
-  --input: #858fa0; /* control borders: 3.26:1 on white */
+  --popover-foreground: #0d1126;
+  --muted: #f2f3f8;
+  --secondary: #f2f3f8;
+  --secondary-foreground: #0d1126;
+  --accent: #eef0f6; /* neutral hover fill for menu items */
+  --accent-foreground: #0d1126;
+  --border: #e4e6ef;
+  --input: #868da3; /* control borders: at least 3:1 on cards and canvas */
+  --selection: #dcd8fe;
 
-  /* Text */
-  --foreground: #0f172a; /* 17.85:1 */
-  --text-secondary: #475569; /* 7.58:1 */
-  --muted-foreground: #5f6b7d; /* 5.40:1 on white, 5.04:1 on canvas */
+  /* Text: ink */
+  --foreground: #0d1126;
+  --text-secondary: #464c63;
+  --muted-foreground: #60667d;
 
-  /* Brand */
-  --primary: #1b64be; /* white text 5.81:1 */
-  --primary-hover: #1757ac; /* white text 7.01:1 */
+  /* Brand: iris */
+  --primary: #5b4cf5;
+  --primary-hover: #4b3be0;
   --primary-foreground: #ffffff;
-  --accent: #eaf2fd;
-  --accent-foreground: #1757ac; /* 6.22:1 on accent */
-  --ring: #338ced;
+  --primary-soft: #efedfe; /* selected items, info badges */
+  --primary-soft-foreground: #4232d4;
+  --ring: #7b6dfb;
 
   /* Status (always paired with an icon and a label) */
-  --success: #006c10;
-  --success-bg: #e9f7ec;
-  --warning: #7a4a00;
-  --warning-bg: #fff5df;
+  --success: #067647;
+  --success-bg: #ecfdf3;
+  --warning: #b54708;
+  --warning-bg: #fffaeb;
   --danger: #b42318;
-  --danger-bg: #fdecec;
-  --destructive: #c0262d; /* white text 5.90:1 */
-  --neutral: #334155;
-  --neutral-bg: #eef1f5;
+  --danger-bg: #fef3f2;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --neutral: #3b4159;
+  --neutral-bg: #eef0f5;
 
-  /* Charts: categorical in fixed order, never cycled */
+  /* Charts: categorical in fixed order, never cycled (validated palette, unchanged) */
   --chart-1: #257de0;
   --chart-2: #f47230;
   --chart-3: #00b894;
@@ -142,15 +156,16 @@
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
 
-  /* Sidebar: white panel, muted hover, accent for the active item */
+  /* Sidebar: light panel for now; Phase 2 step 3 switches it to ink */
   --sidebar: #ffffff;
-  --sidebar-foreground: #334155;
-  --sidebar-primary: #1b64be;
+  --sidebar-foreground: #464c63;
+  --sidebar-muted-foreground: #60667d;
+  --sidebar-primary: #5b4cf5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f3f6;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e3e7ed;
-  --sidebar-ring: #338ced;
+  --sidebar-accent: #f0f1f7;
+  --sidebar-accent-foreground: #0d1126;
+  --sidebar-border: #e4e6ef;
+  --sidebar-ring: #7b6dfb;
 }
 
 @layer base {
@@ -160,10 +175,14 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background-color: var(--selection);
+    color: var(--foreground);
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
