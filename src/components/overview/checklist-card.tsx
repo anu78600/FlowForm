@@ -66,7 +66,7 @@ function StepRow({ step, number }: { step: ChecklistStep; number: number }) {
             : "flex size-7 shrink-0 items-center justify-center rounded-full bg-card text-xs font-semibold text-text-secondary tabular-nums ring-1 ring-border-strong ring-inset"
         }
       >
-        {done ? <Check className="size-4" strokeWidth={2.5} /> : number}
+        {done ? <Check className="size-4 stroke-[2.5]" /> : number}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block leading-7 font-medium text-foreground">

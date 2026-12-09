@@ -2,7 +2,7 @@ import type { Metadata, Route } from "next"
 import { redirect, unstable_rethrow } from "next/navigation"
 import { Suspense } from "react"
 
-import { AuthCard } from "@/components/auth/auth-card"
+import { AuthPanel } from "@/components/auth/auth-panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { safeAdminPath } from "@/lib/safe-redirect"
 import { getAdminContext } from "@/server/auth"
@@ -27,14 +27,14 @@ const MESSAGES: Record<string, LoginMessage> = {
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <AuthCard
-      title="Sign in"
-      description="For administrators. In-charges don't need an account: they use the personal link they were sent."
+    <AuthPanel
+      title="Sign in to FormFlow"
+      description="For administrators. People who answer your forms don't need an account: they use the link they were sent."
     >
       <Suspense fallback={<LoginFormSkeleton />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>
-    </AuthCard>
+    </AuthPanel>
   )
 }
 

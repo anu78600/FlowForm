@@ -3,6 +3,7 @@ import { Suspense } from "react"
 
 import { CardSkeleton } from "@/components/feedback/skeletons"
 import { PageHeader } from "@/components/layout/page-header"
+import { Skeleton } from "@/components/ui/skeleton"
 import { requireAdmin } from "@/server/auth"
 import { getSettings, SETTINGS_DEFAULTS } from "@/server/queries/settings"
 
@@ -14,17 +15,30 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" description="Your organisation's name, time zone, regional formats and security." />
-      <Suspense
-        fallback={
-          <div className="flex max-w-3xl flex-col gap-6">
-            <CardSkeleton rows={2} />
-            <CardSkeleton rows={4} />
-          </div>
-        }
-      >
+      <Suspense fallback={<SettingsSkeleton />}>
         <SettingsContent />
       </Suspense>
     </>
+  )
+}
+
+/** Shaped like the sections: a label column and a card of fields. */
+function SettingsSkeleton() {
+  return (
+    <div className="flex max-w-5xl flex-col" aria-busy="true" aria-label="Loading">
+      {[2, 4, 2].map((rows, index) => (
+        <div
+          key={index}
+          className="grid gap-x-10 gap-y-4 border-t border-border py-8 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
+        >
+          <div>
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="mt-2 h-4 w-56 max-w-full" />
+          </div>
+          <CardSkeleton rows={rows} />
+        </div>
+      ))}
+    </div>
   )
 }
 

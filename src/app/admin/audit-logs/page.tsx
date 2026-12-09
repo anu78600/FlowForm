@@ -31,7 +31,7 @@ export default function AuditLogsPage() {
 
 const ACTOR_TYPES: Record<AuditEntry["actor_type"], string> = {
   admin: "Administrator",
-  respondent: "In-charge",
+  respondent: "Respondent",
   public: "Visitor",
   system: "System",
 }
@@ -39,14 +39,14 @@ const ACTOR_TYPES: Record<AuditEntry["actor_type"], string> = {
 async function AuditContent() {
   const admin = await requireAdmin()
   const empty = (
-    <div className="rounded-lg border border-border bg-card shadow-xs">
+    <div className="rounded-lg bg-card shadow-xs ring-1 ring-border">
       <EmptyState
         icon={ScrollText}
         title="No activity recorded yet"
         description={
           admin.status === "preview"
             ? "Nothing is recorded in preview mode. Once the database is connected, sign-ins and every change appear here."
-            : "Sign-ins and every change to settings, forms, sites and reports appear here as they happen."
+            : "Sign-ins and every change to settings, forms, people and responses appear here as they happen."
         }
       />
     </div>
@@ -59,7 +59,7 @@ async function AuditContent() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+      <div className="overflow-hidden rounded-lg bg-card shadow-xs ring-1 ring-border">
         <Table>
           <TableHeader>
             <TableRow>

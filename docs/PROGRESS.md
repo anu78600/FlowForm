@@ -46,7 +46,7 @@ Waiting for your Supabase project:
 - [x] 2. Components restyled (buttons, inputs, selects, cards, badges, tabs, tables, menus, dialogs, tooltips, toasts)
 - [x] 3. App shell: dark sidebar, new navigation groups, translucent top bar, ⌘K command palette
 - [x] 4. Overview and empty states
-- [ ] 5. Sign-in, settings, People & access, audit log
+- [x] 5. Sign-in, settings, People & access, audit log
 - [ ] 6. General-purpose wording, design-system doc v2, screenshots, all checks pass
 
 ## Phase 3: Form builder

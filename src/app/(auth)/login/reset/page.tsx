@@ -3,7 +3,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
-import { AuthCard } from "@/components/auth/auth-card"
+import { AuthPanel } from "@/components/auth/auth-panel"
 import { Notice } from "@/components/feedback/notice"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -17,14 +17,14 @@ export const metadata: Metadata = { title: "Choose a new password" }
 /** Reached from the emailed reset link, after /auth/confirm has verified it. */
 export default function ResetPasswordPage() {
   return (
-    <AuthCard
+    <AuthPanel
       title="Choose a new password"
       description="Use at least 12 characters, with upper- and lower-case letters and a number."
     >
       <Suspense fallback={<Skeleton className="h-44 w-full" />}>
         <ResetContent />
       </Suspense>
-    </AuthCard>
+    </AuthPanel>
   )
 }
 

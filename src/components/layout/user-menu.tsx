@@ -17,18 +17,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { initialsFor } from "@/lib/initials"
 
 export interface MenuUser {
   name: string | null
   email: string
   preview: boolean
-}
-
-function initials(user: MenuUser) {
-  const source = user.name?.trim() || user.email.split("@")[0] || "?"
-  const parts = source.split(/[\s._-]+/).filter(Boolean)
-  const letters = parts.length > 1 ? `${parts[0]![0]}${parts[parts.length - 1]![0]}` : source.slice(0, 2)
-  return letters.toUpperCase()
 }
 
 export function UserMenu({ user }: { user: MenuUser }) {
@@ -41,7 +35,7 @@ export function UserMenu({ user }: { user: MenuUser }) {
         <Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label={`Account menu for ${label}`}>
           <Avatar className="size-7">
             <AvatarFallback className="bg-primary-soft text-xs font-semibold text-primary-soft-foreground">
-              {initials(user)}
+              {initialsFor(user.name, user.email)}
             </AvatarFallback>
           </Avatar>
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">{label}</span>
