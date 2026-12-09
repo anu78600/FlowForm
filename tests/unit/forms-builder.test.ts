@@ -6,14 +6,28 @@ import { describe, expect, it } from "vitest"
 
 import {
   builderReducer,
+  canDuplicate,
+  canRedo,
+  canUndo,
   checkDraft,
+  HISTORY_LIMIT,
   initialBuilderState,
   keyFollowsTitle,
+  moveLimits,
   pastedOptions,
+  visibleQuestions,
   type BuilderAction,
   type BuilderState,
 } from "@/lib/forms/builder"
-import { createQuestion, MAX_OPTIONS, MAX_QUESTIONS, type FormDefinition, type Question } from "@/lib/forms/definition"
+import {
+  createQuestion,
+  definitionBytes,
+  MAX_DEFINITION_BYTES,
+  MAX_OPTIONS,
+  MAX_QUESTIONS,
+  type FormDefinition,
+  type Question,
+} from "@/lib/forms/definition"
 import type { AnswerKind, QuestionType } from "@/lib/forms/question-types"
 
 function form(questions: Question[] = []): FormDefinition {
@@ -34,6 +48,25 @@ function question(type: QuestionType, overrides: Partial<Question> = {}): Questi
 
 const questionsOf = (s: BuilderState) => s.definition.questions
 const keysOf = (s: BuilderState) => questionsOf(s).map((item) => item.key)
+
+/** Short text questions keyed `a`, `b` … and sections keyed `s1`, `s2` …, as written: "q0 s1 a b s2 c". */
+function layout(keys: string): Question[] {
+  return keys.split(" ").map((key) => question(/^s\d/.test(key) ? "section" : "short_text", { key, title: key }))
+}
+
+/** The question keyed `key`. */
+function byKey(s: BuilderState, key: string): Question {
+  const found = questionsOf(s).find((item) => item.key === key)
+  if (!found) throw new Error(`No question keyed ${key}`)
+  return found
+}
+
+const idOf = (s: BuilderState, key: string) => byKey(s, key).id
+const order = (s: BuilderState) => keysOf(s).join(" ")
+const foldedKeys = (s: BuilderState) =>
+  questionsOf(s)
+    .filter((item) => s.folded.has(item.id))
+    .map((item) => item.key)
 
 describe("adding questions", () => {
   it("adds after the selected question and selects the new one", () => {
@@ -68,6 +101,13 @@ describe("adding questions", () => {
   it("never gives a new question a key from an earlier version", () => {
     const added = run(state([], { untitled_question: "text" }), { type: "question/add", questionType: "short_text" })
     expect(keysOf(added)).toEqual(["untitled_question_2"])
+  })
+
+  it("adds just before a question when a type is dropped on the form", () => {
+    const s = state(layout("a b"))
+    const added = builderReducer(s, { type: "question/add", questionType: "date", before: idOf(s, "b") })
+    expect(questionsOf(added).map((item) => item.type)).toEqual(["short_text", "date", "short_text"])
+    expect(added.selectedId).toBe(questionsOf(added)[1].id)
   })
 
   it("stops at the most questions a form can have", () => {
@@ -232,6 +272,256 @@ describe("rules, settings, moving and removing", () => {
   })
 })
 
+describe("sections", () => {
+  it("move with their questions, past a whole section", () => {
+    const s = state(layout("q0 s1 a b s2 c"))
+    expect(order(builderReducer(s, { type: "question/move", id: idOf(s, "s2"), offset: -1 }))).toBe("q0 s2 c s1 a b")
+    expect(order(builderReducer(s, { type: "question/move", id: idOf(s, "s1"), offset: 1 }))).toBe("q0 s2 c s1 a b")
+  })
+
+  it("never move above the questions before the first section, or past the end", () => {
+    const s = state(layout("q0 s1 a s2 b"))
+    expect(builderReducer(s, { type: "question/move", id: idOf(s, "s1"), offset: -1 })).toBe(s)
+    expect(builderReducer(s, { type: "question/move", id: idOf(s, "s2"), offset: 1 })).toBe(s)
+    const limits = moveLimits(questionsOf(s))
+    expect(limits.get(idOf(s, "s1"))).toEqual({ up: false, down: true })
+    expect(limits.get(idOf(s, "s2"))).toEqual({ up: true, down: false })
+    expect(limits.get(idOf(s, "q0"))).toEqual({ up: false, down: true })
+    expect(limits.get(idOf(s, "b"))).toEqual({ up: true, down: false })
+  })
+
+  it("take a question moved past their heading", () => {
+    const s = state(layout("s1 a s2 b"))
+    expect(order(builderReducer(s, { type: "question/move", id: idOf(s, "a"), offset: 1 }))).toBe("s1 s2 a b")
+    expect(order(builderReducer(s, { type: "question/move", id: idOf(s, "b"), offset: -1 }))).toBe("s1 a b s2")
+  })
+
+  it("fold to their heading, and the selected question stays in view", () => {
+    const s = state(layout("s1 a s2 b"))
+    const a = idOf(s, "a")
+    const folded = run(s, { type: "select", id: a }, { type: "section/fold", id: idOf(s, "s1"), folded: true })
+    expect(foldedKeys(folded)).toEqual(["s1"])
+    expect(folded.selectedId).toBe(idOf(s, "s1"))
+    expect(visibleQuestions(questionsOf(folded), folded.folded).map((item) => item.key)).toEqual(["s1", "s2", "b"])
+
+    // Selecting a hidden question, from a list of problems say, unfolds its section.
+    const shown = builderReducer(folded, { type: "select", id: a })
+    expect(foldedKeys(shown)).toEqual([])
+  })
+
+  it("fold and unfold all at once", () => {
+    const s = state(layout("q0 s1 a s2 b"))
+    const all = run(s, { type: "select", id: idOf(s, "b") }, { type: "section/fold-all", folded: true })
+    expect(foldedKeys(all)).toEqual(["s1", "s2"])
+    expect(all.selectedId).toBe(idOf(s, "s2"))
+    expect(foldedKeys(builderReducer(all, { type: "section/fold-all", folded: false }))).toEqual([])
+    expect(builderReducer(all, { type: "section/fold-all", folded: true })).toBe(all)
+  })
+
+  it("open when a question is moved into them", () => {
+    const s = state(layout("s1 a s2 b"))
+    const folded = builderReducer(s, { type: "section/fold", id: idOf(s, "s2"), folded: true })
+    const moved = builderReducer(folded, { type: "question/move", id: idOf(s, "a"), offset: 1 })
+    expect(order(moved)).toBe("s1 s2 a b")
+    expect(foldedKeys(moved)).toEqual([])
+  })
+})
+
+describe("dragging", () => {
+  it("drops a question where the form showed it, a folded section standing for its questions", () => {
+    const s = state(layout("q0 s1 a b s2 c"))
+    const folded = builderReducer(s, { type: "section/fold", id: idOf(s, "s1"), folded: true })
+
+    // Shown: q0 s1 s2 c. Dropping c where s2 was puts it after s1's questions, which opens s1 to show it.
+    const intoFolded = builderReducer(folded, { type: "question/drop", id: idOf(s, "c"), overId: idOf(s, "s2") })
+    expect(order(intoFolded)).toBe("q0 s1 a b c s2")
+    expect(intoFolded.selectedId).toBe(idOf(s, "c"))
+    expect(foldedKeys(intoFolded)).toEqual([])
+
+    const pastFolded = builderReducer(folded, { type: "question/drop", id: idOf(s, "q0"), overId: idOf(s, "s2") })
+    expect(order(pastFolded)).toBe("s1 a b s2 q0 c")
+    expect(foldedKeys(pastFolded)).toEqual(["s1"])
+  })
+
+  it("drops a section among sections, with its questions", () => {
+    const s = state(layout("q0 s1 a s2 b s3 c"))
+    expect(order(builderReducer(s, { type: "question/drop", id: idOf(s, "s3"), overId: idOf(s, "s1") }))).toBe(
+      "q0 s3 c s1 a s2 b",
+    )
+    expect(order(builderReducer(s, { type: "question/drop", id: idOf(s, "s1"), overId: idOf(s, "c") }))).toBe(
+      "q0 s2 b s3 c s1 a",
+    )
+    // Over the questions before the first section, a section goes as high as it can: first among sections.
+    expect(order(builderReducer(s, { type: "question/drop", id: idOf(s, "s2"), overId: idOf(s, "q0") }))).toBe(
+      "q0 s2 b s1 a s3 c",
+    )
+  })
+
+  it("ignores a drop where it started, or on a question that isn't there", () => {
+    const s = state(layout("a b"))
+    expect(builderReducer(s, { type: "question/drop", id: idOf(s, "a"), overId: idOf(s, "a") })).toBe(s)
+    expect(builderReducer(s, { type: "question/drop", id: idOf(s, "a"), overId: crypto.randomUUID() })).toBe(s)
+  })
+})
+
+describe("duplicating", () => {
+  it("copies a question just after it, with its own ID and key, and selects the copy", () => {
+    const weather = question("single_choice", { title: "Weather", key: "weather" })
+    const last = question("short_text", { title: "Notes", key: "notes" })
+    const s = builderReducer(state([weather, last]), { type: "question/duplicate", id: weather.id })
+    const [, copy] = questionsOf(s)
+    expect(keysOf(s)).toEqual(["weather", "weather_2", "notes"])
+    expect(copy).toEqual({ ...weather, id: copy.id, key: "weather_2" })
+    expect(copy.id).not.toBe(weather.id)
+    expect(s.selectedId).toBe(copy.id)
+  })
+
+  it("numbers a key typed by hand, counting on from a number it has", () => {
+    const lead = question("short_text", { title: "Who leads?", key: "site_lead" })
+    const notes = question("short_text", { title: "Remarks", key: "notes_2" })
+    const taken = question("short_text", { title: "Notes", key: "notes" })
+    const s = run(
+      state([lead, notes, taken]),
+      { type: "question/duplicate", id: lead.id },
+      { type: "question/duplicate", id: notes.id },
+    )
+    expect(keysOf(s)).toEqual(["site_lead", "site_lead_2", "notes_2", "notes_3", "notes"])
+  })
+
+  it("copies a section with its questions, folded if it was", () => {
+    const s = state(layout("s1 a b s2 c"))
+    const folded = builderReducer(s, { type: "section/fold", id: idOf(s, "s1"), folded: true })
+    const copied = builderReducer(folded, { type: "question/duplicate", id: idOf(s, "s1") })
+    expect(order(copied)).toBe("s1 a b s1_2 a_2 b_2 s2 c")
+    expect(foldedKeys(copied)).toEqual(["s1", "s1_2"])
+    expect(copied.selectedId).toBe(idOf(copied, "s1_2"))
+  })
+
+  it("stops at the most questions a form can have", () => {
+    const others = Array.from({ length: MAX_QUESTIONS - 4 }, (_, i) => question("info", { key: `info_${i}` }))
+    const s = state([...others, ...layout("s1 a b")])
+    expect(canDuplicate(questionsOf(s), idOf(s, "a"))).toBe(true)
+    expect(canDuplicate(questionsOf(s), idOf(s, "s1"))).toBe(false)
+    expect(builderReducer(s, { type: "question/duplicate", id: idOf(s, "s1") })).toBe(s)
+  })
+})
+
+describe("undo and redo", () => {
+  it("take back an edit and put it back, with the question that was selected", () => {
+    const [a, b] = layout("a b")
+    const s = run(state([a, b]), { type: "select", id: a.id }, { type: "question/remove", id: a.id })
+    expect(canUndo(s)).toBe(true)
+    const undone = builderReducer(s, { type: "history/undo" })
+    expect(order(undone)).toBe("a b")
+    expect(undone.selectedId).toBe(a.id)
+    expect(canRedo(undone)).toBe(true)
+    const redone = builderReducer(undone, { type: "history/redo" })
+    expect(order(redone)).toBe("b")
+    expect(redone.selectedId).toBe(b.id)
+  })
+
+  it("take back typing in one field as one step", () => {
+    const [a] = layout("a")
+    const typed = run(
+      state([a]),
+      { type: "question/update", id: a.id, patch: { title: "S" } },
+      { type: "question/update", id: a.id, patch: { title: "Si" } },
+      { type: "question/update", id: a.id, patch: { title: "Site" } },
+      { type: "question/update", id: a.id, patch: { description: "Where" } },
+      { type: "question/update", id: a.id, patch: { title: "Site name" } },
+    )
+    const once = builderReducer(typed, { type: "history/undo" })
+    expect(questionsOf(once)[0]).toMatchObject({ title: "Site", description: "Where" })
+    const twice = builderReducer(once, { type: "history/undo" })
+    expect(questionsOf(twice)[0]).toMatchObject({ title: "Site", description: null })
+    const thrice = builderReducer(twice, { type: "history/undo" })
+    expect(questionsOf(thrice)[0]).toMatchObject({ title: "a", description: null })
+    expect(canUndo(thrice)).toBe(false)
+  })
+
+  it("start a new step after another question is selected", () => {
+    const [a, b] = layout("a b")
+    const s = run(
+      state([a, b]),
+      { type: "question/update", id: a.id, patch: { title: "A1" } },
+      { type: "select", id: b.id },
+      { type: "select", id: a.id },
+      { type: "question/update", id: a.id, patch: { title: "A12" } },
+    )
+    expect(questionsOf(builderReducer(s, { type: "history/undo" }))[0].title).toBe("A1")
+  })
+
+  it("take back each flip of a switch on its own", () => {
+    const [a] = layout("a")
+    const s = run(
+      state([a]),
+      { type: "question/update", id: a.id, patch: { is_required: true } },
+      { type: "question/update", id: a.id, patch: { is_required: false } },
+    )
+    expect(questionsOf(builderReducer(s, { type: "history/undo" }))[0].is_required).toBe(true)
+  })
+
+  it("forget what was undone once something else is changed", () => {
+    const [a] = layout("a")
+    const s = run(
+      state([a]),
+      { type: "question/update", id: a.id, patch: { title: "One" } },
+      { type: "history/undo" },
+      { type: "question/add", questionType: "date" },
+    )
+    expect(canRedo(s)).toBe(false)
+    expect(builderReducer(s, { type: "history/redo" })).toBe(s)
+  })
+
+  it(`keep the last ${HISTORY_LIMIT} edits`, () => {
+    const adds = Array.from({ length: HISTORY_LIMIT + 5 }, (): BuilderAction => ({
+      type: "question/add",
+      questionType: "info",
+    }))
+    const s = run(state(), ...adds)
+    expect(s.history.past).toHaveLength(HISTORY_LIMIT)
+    const back = run(s, ...Array.from({ length: HISTORY_LIMIT + 5 }, (): BuilderAction => ({ type: "history/undo" })))
+    expect(questionsOf(back)).toHaveLength(5)
+  })
+
+  it("leave nothing to undo when nothing changed", () => {
+    const s = run(state(layout("a")), { type: "select", id: null }, { type: "section/fold-all", folded: false })
+    expect(canUndo(s)).toBe(false)
+    expect(builderReducer(s, { type: "history/undo" })).toBe(s)
+  })
+
+  it("start again from a draft saved somewhere else", () => {
+    const [a, b] = layout("a b")
+    const edited = run(
+      state([a, b]),
+      { type: "select", id: b.id },
+      { type: "question/update", id: b.id, patch: { title: "Mine" } },
+    )
+    const theirs = form([a, { ...b, title: "Theirs" }])
+    const replaced = builderReducer(edited, { type: "definition/replace", definition: theirs })
+    expect(replaced.definition).toBe(theirs)
+    expect(replaced.selectedId).toBe(b.id)
+    expect(canUndo(replaced)).toBe(false)
+    const without = builderReducer(edited, { type: "definition/replace", definition: form([a]) })
+    expect(without.selectedId).toBeNull()
+  })
+
+  it("open a folded section to show the question an undo selects", () => {
+    const s = state(layout("s1 a"))
+    const a = idOf(s, "a")
+    const edited = run(
+      s,
+      { type: "select", id: a },
+      { type: "question/update", id: a, patch: { title: "Changed" } },
+      { type: "section/fold", id: idOf(s, "s1"), folded: true },
+    )
+    expect(foldedKeys(edited)).toEqual(["s1"])
+    const undone = builderReducer(edited, { type: "history/undo" })
+    expect(undone.selectedId).toBe(a)
+    expect(foldedKeys(undone)).toEqual([])
+  })
+})
+
 describe("options", () => {
   const choice = () => question("single_choice", { title: "Weather", key: "weather" })
   const optionsOf = (s: BuilderState) => {
@@ -296,7 +586,26 @@ describe("checkDraft", () => {
 
   it("finds nothing wrong with a finished draft", () => {
     const ready = question("short_text", { title: "Your name", key: "your_name" })
-    expect(checkDraft(form([ready]))).toEqual({ errors: [], warnings: [] })
+    expect(checkDraft(form([ready]))).toEqual({ errors: [], warnings: [], bytes: definitionBytes(form([ready])) })
+  })
+
+  it("says a draft too large for one save can't be saved", () => {
+    const options = Array.from({ length: MAX_OPTIONS }, (_, i) => ({
+      value: `v${i}`,
+      label: `${"x".repeat(250)} ${i}`,
+    }))
+    const lists = Array.from({ length: 20 }, (_, i) =>
+      question("dropdown", { title: `List ${i}`, key: `list_${i}`, options } as Partial<Question>),
+    )
+    const { errors, bytes } = checkDraft(form(lists))
+    expect(bytes).toBeGreaterThan(MAX_DEFINITION_BYTES)
+    expect(errors).toEqual([
+      {
+        questionId: null,
+        path: [],
+        message: expect.stringMatching(/^This form is too large to save: 1,\d{3} KB, and a save holds 1,000 KB\./),
+      },
+    ])
   })
 
   it("says a draft with no questions to answer can't be published yet", () => {

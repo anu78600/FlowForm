@@ -168,9 +168,16 @@ function FormSettings({
         inset={headerInset}
       />
       {elsewhere.length > 0 ? (
-        <Notice tone="danger" title="Can't be saved yet">
-          <ProblemList problems={elsewhere} />
-        </Notice>
+        // "Show problem" focuses this when the problem isn't in a field.
+        <div
+          data-problem
+          tabIndex={-1}
+          className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Notice tone="danger" title="Can't be saved yet">
+            <ProblemList problems={elsewhere} />
+          </Notice>
+        </div>
       ) : null}
       {warnings.length > 0 ? (
         <Notice tone="warning" title="Before publishing">
@@ -202,7 +209,8 @@ function FormSettings({
               id={id}
               value={field.value ?? ""}
               maxLength={field.max}
-              className="min-h-20"
+              // Grows with its text up to a point, then scrolls: a long text shouldn't stretch the panel.
+              className="max-h-80 min-h-20"
               aria-invalid={error ? true : undefined}
               aria-describedby={describedBy(id, true, Boolean(error))}
               onChange={(event) =>
@@ -307,9 +315,16 @@ function QuestionSettings({
       />
 
       {elsewhere.length > 0 ? (
-        <Notice tone="danger" title="Can't be saved yet">
-          <ProblemList problems={elsewhere} />
-        </Notice>
+        // "Show problem" focuses this when the problem isn't in a field.
+        <div
+          data-problem
+          tabIndex={-1}
+          className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Notice tone="danger" title="Can't be saved yet">
+            <ProblemList problems={elsewhere} />
+          </Notice>
+        </div>
       ) : null}
       {warnings.length > 0 ? (
         <Notice tone="warning" title="Before publishing">
@@ -370,7 +385,7 @@ function QuestionSettings({
           id={ids.description}
           value={question.description ?? ""}
           maxLength={5000}
-          className={question.type === "info" ? "min-h-28" : "min-h-16"}
+          className={question.type === "info" ? "max-h-80 min-h-28" : "max-h-80 min-h-16"}
           aria-invalid={descriptionError ? true : undefined}
           aria-describedby={describedBy(ids.description, true, Boolean(descriptionError))}
           onChange={(event) => update({ description: event.target.value === "" ? null : event.target.value })}

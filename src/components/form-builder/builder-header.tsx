@@ -1,12 +1,27 @@
 "use client"
 
-import { ArrowLeft, Check, CircleAlert, CloudOff, Eye, Loader2, Send, TriangleAlert } from "lucide-react"
+import {
+  ArrowLeft,
+  Check,
+  CircleAlert,
+  CloudOff,
+  Eye,
+  Keyboard,
+  Loader2,
+  Redo2,
+  Send,
+  TriangleAlert,
+  Undo2,
+} from "lucide-react"
 import Link from "next/link"
 import type { Route } from "next"
 import type { ReactNode } from "react"
 
 import { PhasePill } from "@/components/feedback/phase-pill"
 import { Button } from "@/components/ui/button"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useIsApple } from "@/hooks/use-is-apple"
 import { cn } from "@/lib/utils"
 
 import type { SaveStatus } from "./use-autosave"
@@ -59,6 +74,13 @@ function describeStatus(status: SaveStatus): { icon: ReactNode; label: string; d
         detail: `${status.error.message} Trying again shortly.`,
         tone: "text-warning",
       }
+    case "conflict":
+      return {
+        icon: <CircleAlert aria-hidden />,
+        label: "Not saved",
+        detail: `${status.error.message} Choose which version to keep.`,
+        tone: "text-destructive",
+      }
     case "stopped":
       return {
         icon: <CircleAlert aria-hidden />,
@@ -73,13 +95,16 @@ function SaveIndicator({
   status,
   onRetry,
   onShowProblem,
+  onChooseVersion,
 }: {
   status: SaveStatus
   onRetry: () => void
   onShowProblem: () => void
+  onChooseVersion: () => void
 }) {
   const { icon, label, detail, tone } = describeStatus(status)
   const problem = status.state === "blocked" || status.state === "rejected"
+  const attention = problem || status.state === "retrying" || status.state === "conflict"
   return (
     <div className="flex shrink-0 items-center gap-2">
       <p
@@ -100,34 +125,100 @@ function SaveIndicator({
         <Button type="button" variant="outline" size="xs" onClick={onRetry}>
           Try now
         </Button>
+      ) : status.state === "conflict" ? (
+        <Button type="button" variant="outline" size="xs" onClick={onChooseVersion}>
+          Choose version
+        </Button>
       ) : null}
       {/* Announced only when saving needs attention, not on every save. */}
       <span className="sr-only" aria-live="polite">
-        {problem || status.state === "retrying" ? detail : ""}
+        {attention ? detail : ""}
       </span>
     </div>
   )
 }
 
 /**
+ * An icon button with its name and keyboard shortcut in a tooltip. When it
+ * can't be used it says so (aria-disabled) but stays focusable, so its tooltip
+ * still explains it.
+ */
+function ToolButton({
+  label,
+  keys,
+  shortcut,
+  disabled = false,
+  onClick,
+  children,
+}: {
+  label: string
+  /** The keys shown in the tooltip. */
+  keys?: string[]
+  /** The same keys for aria-keyshortcuts, such as "Control+Z". */
+  shortcut?: string
+  disabled?: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label}
+          aria-keyshortcuts={shortcut}
+          aria-disabled={disabled || undefined}
+          className="aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-muted-foreground/60"
+          onClick={disabled ? undefined : onClick}
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        {label}
+        {keys ? (
+          <KbdGroup className="ml-1.5">
+            {keys.map((key) => (
+              <Kbd key={key}>{key}</Kbd>
+            ))}
+          </KbdGroup>
+        ) : null}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+/**
  * The builder's own bar under the top bar: the way back, the form's name,
- * whether the draft is saved, and (from later steps) preview and publish.
+ * undo and redo, whether the draft is saved, and (from later steps) preview
+ * and publish.
  */
 export function BuilderHeader({
   title,
   subtitle,
   back,
   status,
+  history,
   onRetry,
   onShowProblem,
+  onChooseVersion,
+  onShortcuts,
 }: {
   title: string
   subtitle: string
   back: { href: Route; label: string }
   status: SaveStatus
+  history: { canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void }
   onRetry: () => void
   onShowProblem: () => void
+  onChooseVersion: () => void
+  onShortcuts: () => void
 }) {
+  const isApple = useIsApple()
+  const mod = isApple ? "⌘" : "Ctrl"
+  const modName = isApple ? "Meta" : "Control"
   return (
     <div className="sticky top-14 z-10 -mx-4 -mt-4 mb-4 border-b border-border bg-background/85 px-4 backdrop-blur-md lg:-mx-6 lg:-mt-6 lg:mb-6 lg:px-6">
       <div className="flex h-14 items-center gap-2 @3xl:h-16 @3xl:gap-3">
@@ -147,8 +238,36 @@ export function BuilderHeader({
           </h1>
           <p className="truncate text-xs leading-4 text-muted-foreground">{subtitle}</p>
         </div>
-        <SaveIndicator status={status} onRetry={onRetry} onShowProblem={onShowProblem} />
+        <div className="flex shrink-0 items-center">
+          <ToolButton
+            label="Undo"
+            keys={[mod, "Z"]}
+            shortcut={`${modName}+Z`}
+            disabled={!history.canUndo}
+            onClick={history.onUndo}
+          >
+            <Undo2 aria-hidden />
+          </ToolButton>
+          <ToolButton
+            label="Redo"
+            keys={isApple ? [mod, "Shift", "Z"] : [mod, "Y"]}
+            shortcut={isApple ? "Meta+Shift+Z" : "Control+Y Control+Shift+Z"}
+            disabled={!history.canRedo}
+            onClick={history.onRedo}
+          >
+            <Redo2 aria-hidden />
+          </ToolButton>
+        </div>
+        <SaveIndicator
+          status={status}
+          onRetry={onRetry}
+          onShowProblem={onShowProblem}
+          onChooseVersion={onChooseVersion}
+        />
         <div className="hidden items-center gap-2 border-l border-border pl-3 @3xl:flex">
+          <ToolButton label="Keyboard shortcuts" keys={["?"]} shortcut="Shift+?" onClick={onShortcuts}>
+            <Keyboard aria-hidden />
+          </ToolButton>
           <PhasePill phase={3} className="hidden @5xl:inline-flex" />
           <Button type="button" variant="outline" size="sm" disabled>
             <Eye data-icon="inline-start" aria-hidden />

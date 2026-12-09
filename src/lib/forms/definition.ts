@@ -47,6 +47,31 @@ export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 
 const count = new Intl.NumberFormat("en-GB")
 
+/**
+ * The most a form's content can take up when saved, in bytes of JSON. A save
+ * travels in one request, which the server refuses past 1 MB (Next.js's limit
+ * for server actions); this leaves room for the rest of the request.
+ */
+export const MAX_DEFINITION_BYTES = 1_000_000
+
+/** How many bytes `value` takes up as JSON, which is how a save sends it. */
+export function definitionBytes(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).length
+}
+
+/**
+ * "850 KB", in thousands of bytes and rounded up, so a form even a byte over
+ * the limit never reads as the limit itself.
+ */
+export function formatBytes(bytes: number): string {
+  return `${count.format(Math.max(1, Math.ceil(bytes / 1000)))} KB`
+}
+
+/** Why a form too large to save can't be saved, and what to do about it. */
+export function tooLargeMessage(bytes: number): string {
+  return `This form is too large to save: ${formatBytes(bytes)}, and a save holds ${formatBytes(MAX_DEFINITION_BYTES)}. Shorten long lists of options or long texts, or split it into two forms.`
+}
+
 function fewerThan(max: number): string {
   return `Use ${count.format(max)} characters or fewer.`
 }

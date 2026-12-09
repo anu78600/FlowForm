@@ -99,6 +99,24 @@ describe("summarizeChanges", () => {
     expect(hasChanges(summarizeChanges(before, after))).toBe(false)
   })
 
+  it("can match two copies of one draft by question ID, where a key may follow its title", () => {
+    const reworded = { ...site, title: "Site name", key: "site_name" }
+    const after = form([reworded, workers, weather, photos])
+    // By key (between versions), a new key is a different question.
+    expect(describeChanges(summarizeChanges(v1, after))).toEqual([
+      "Added 1 question: “Site name”.",
+      "Removed 1 question: “Site”.",
+    ])
+    // By ID (after a save conflict), it's the same question, edited.
+    const byId = summarizeChanges(v1, after, { match: "id" })
+    expect(byId.added).toEqual([])
+    expect(byId.removed).toEqual([])
+    expect(describeChanges(byId)).toEqual(["Edited “Site name”: wording and key."])
+    // A copy with a key of its own is still a new question.
+    const copy = { ...site, id: crypto.randomUUID(), key: "site_2" }
+    expect(keys(summarizeChanges(v1, form([...v1.questions, copy]), { match: "id" }).added)).toEqual(["site_2"])
+  })
+
   it("reports the fewest moves that explain the new order", () => {
     const summary = summarizeChanges(v1, form([photos, site, workers, weather]))
     expect(keys(summary.moved)).toEqual(["photos"])

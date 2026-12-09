@@ -5,13 +5,15 @@ import { QUESTION_TYPE_INFO, type QuestionType } from "./question-types"
  * What changed between two versions of a form, for the publish dialog and the
  * version history. Questions are matched by key, which stays the same from one
  * version to the next, so rewording a question shows as an edit rather than a
- * removal and an addition.
+ * removal and an addition. Two copies of the same draft (after a save
+ * conflict) are matched by question ID instead, as a draft's keys can still
+ * follow their titles.
  */
 
 export type FormField = "title" | "description" | "confirmation_message"
 
 export type QuestionField =
-  "title" | "type" | "is_required" | "description" | "placeholder" | "options" | "validation" | "settings"
+  "title" | "key" | "type" | "is_required" | "description" | "placeholder" | "options" | "validation" | "settings"
 
 export interface QuestionRef {
   key: string
@@ -38,6 +40,8 @@ const FORM_FIELDS: readonly FormField[] = ["title", "description", "confirmation
 
 const QUESTION_FIELDS: readonly QuestionField[] = [
   "title",
+  // Only differs when questions are matched by ID.
+  "key",
   "type",
   "is_required",
   "description",
@@ -55,6 +59,7 @@ const FORM_FIELD_WORDS: Record<FormField, string> = {
 
 const QUESTION_FIELD_WORDS: Record<QuestionField, string> = {
   title: "wording",
+  key: "key",
   type: "type",
   is_required: "required",
   description: "help text",
@@ -102,18 +107,23 @@ function longestIncreasing(values: readonly number[]): Set<number> {
   return kept
 }
 
-export function summarizeChanges(before: FormDefinition | null, after: FormDefinition): ChangeSummary {
+export function summarizeChanges(
+  before: FormDefinition | null,
+  after: FormDefinition,
+  { match: by = "key" }: { match?: "key" | "id" } = {},
+): ChangeSummary {
   if (before === null) {
     return { first: true, form: [], added: after.questions.map(refOf), removed: [], changed: [], moved: [] }
   }
 
-  const earlier = new Map(before.questions.map((question, index) => [question.key, { question, index }]))
-  const laterKeys = new Set(after.questions.map((question) => question.key))
+  const identity = (question: Question) => (by === "id" ? question.id : question.key)
+  const earlier = new Map(before.questions.map((question, index) => [identity(question), { question, index }]))
+  const laterKeys = new Set(after.questions.map(identity))
 
   const changed: QuestionChange[] = []
   const kept: { question: Question; earlierIndex: number }[] = []
   for (const question of after.questions) {
-    const match = earlier.get(question.key)
+    const match = earlier.get(identity(question))
     if (!match) continue
     kept.push({ question, earlierIndex: match.index })
     const fields = QUESTION_FIELDS.filter(
@@ -126,8 +136,8 @@ export function summarizeChanges(before: FormDefinition | null, after: FormDefin
   return {
     first: false,
     form: FORM_FIELDS.filter((field) => before[field] !== after[field]),
-    added: after.questions.filter((question) => !earlier.has(question.key)).map(refOf),
-    removed: before.questions.filter((question) => !laterKeys.has(question.key)).map(refOf),
+    added: after.questions.filter((question) => !earlier.has(identity(question))).map(refOf),
+    removed: before.questions.filter((question) => !laterKeys.has(identity(question))).map(refOf),
     changed,
     moved: kept.filter((_, index) => !inOrder.has(index)).map((entry) => refOf(entry.question)),
   }

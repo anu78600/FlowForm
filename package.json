@@ -1,6 +1,6 @@
 {
   "name": "formflow",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -23,6 +23,9 @@
     "check:contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
+    "@dnd-kit/utilities": "3.2.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "class-variance-authority": "^0.7.1",

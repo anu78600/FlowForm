@@ -1,7 +1,8 @@
 "use client"
 
+import { useDraggable } from "@dnd-kit/core"
 import { Plus } from "lucide-react"
-import { Fragment, useId, useRef, type ReactNode } from "react"
+import { Fragment, memo, useId, useRef, type ReactNode } from "react"
 
 import {
   DropdownMenu,
@@ -17,15 +18,71 @@ import { MAX_QUESTIONS } from "@/lib/forms/definition"
 import { QUESTION_GROUPS, QUESTION_TYPE_INFO, type QuestionType } from "@/lib/forms/question-types"
 import { cn } from "@/lib/utils"
 
+import type { DragData } from "./dnd"
 import { QUESTION_ICONS } from "./question-icons"
 
 const FULL_MESSAGE = `A form can have up to ${MAX_QUESTIONS} questions, sections and text blocks.`
 
 /**
- * The left-hand list of question types, in groups. Each one adds a question
- * of that type after the selected one (or at the end) and selects it.
+ * One question type. A click adds it after the selected question; with a
+ * mouse it can also be dragged onto the form, to just where it should go.
+ * Touch screens keep tapping, so the list still scrolls.
  */
-export function QuestionPalette({
+function PaletteItem({
+  type,
+  full,
+  onAdd,
+}: {
+  type: QuestionType
+  full: boolean
+  onAdd: (type: QuestionType) => void
+}) {
+  const Icon = QUESTION_ICONS[type]
+  const info = QUESTION_TYPE_INFO[type]
+  const { setNodeRef, listeners, isDragging } = useDraggable({
+    id: `type:${type}`,
+    disabled: full,
+    data: { item: { kind: "type", questionType: type } } satisfies DragData,
+  })
+  return (
+    <li>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            ref={setNodeRef}
+            type="button"
+            disabled={full}
+            onClick={() => onAdd(type)}
+            onPointerDown={(event) => {
+              if (event.pointerType === "mouse") listeners?.onPointerDown?.(event)
+            }}
+            className={cn(
+              "group/type flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left text-[0.8125rem] font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 [@media(pointer:fine)]:cursor-grab",
+              isDragging && "opacity-50",
+            )}
+          >
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-text-secondary ring-1 ring-border/70 transition-colors group-hover/type:bg-card group-hover/type:text-primary">
+              <Icon className="size-3.5" aria-hidden />
+            </span>
+            <span className="min-w-0 truncate">{info.label}</span>
+            <Plus
+              className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/type:opacity-100 group-focus-visible/type:opacity-100"
+              aria-hidden
+            />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">{info.hint}</TooltipContent>
+      </Tooltip>
+    </li>
+  )
+}
+
+/**
+ * The left-hand list of question types, in groups. Each one adds a question
+ * of that type after the selected one (or at the end) and selects it, or can
+ * be dragged into place. Memoized: it doesn't change as the form is typed into.
+ */
+export const QuestionPalette = memo(function QuestionPalette({
   onAdd,
   full,
   className,
@@ -42,7 +99,9 @@ export function QuestionPalette({
         <h2 id={`${id}-heading`} className="text-sm font-semibold">
           Add a question
         </h2>
-        <p className="mt-0.5 text-xs leading-4 text-muted-foreground">It goes after the selected one.</p>
+        <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
+          Click to add after the selected question, or drag into place.
+        </p>
       </div>
       {full ? <p className="mt-3 px-2 text-xs leading-4 text-warning">{FULL_MESSAGE}</p> : null}
       <div className="mt-4 flex flex-col gap-4">
@@ -55,41 +114,16 @@ export function QuestionPalette({
               {group.label}
             </h3>
             <ul className="flex flex-col gap-px">
-              {group.types.map((type) => {
-                const Icon = QUESTION_ICONS[type]
-                const info = QUESTION_TYPE_INFO[type]
-                return (
-                  <li key={type}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          disabled={full}
-                          onClick={() => onAdd(type)}
-                          className="group/type flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left text-[0.8125rem] font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
-                        >
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-text-secondary ring-1 ring-border/70 transition-colors group-hover/type:bg-card group-hover/type:text-primary">
-                            <Icon className="size-3.5" aria-hidden />
-                          </span>
-                          <span className="min-w-0 truncate">{info.label}</span>
-                          <Plus
-                            className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/type:opacity-100 group-focus-visible/type:opacity-100"
-                            aria-hidden
-                          />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">{info.hint}</TooltipContent>
-                    </Tooltip>
-                  </li>
-                )
-              })}
+              {group.types.map((type) => (
+                <PaletteItem key={type} type={type} full={full} onAdd={onAdd} />
+              ))}
             </ul>
           </div>
         ))}
       </div>
     </section>
   )
-}
+})
 
 /**
  * Every question type in a menu, for narrower screens and the end of the

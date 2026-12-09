@@ -5,7 +5,16 @@ import "server-only"
 import { refresh } from "next/cache"
 import { z } from "zod"
 
-import { copyTitle, formDefinitionSchema, publishProblems, type FormDefinitionInput } from "@/lib/forms/definition"
+import {
+  copyTitle,
+  definitionBytes,
+  formDefinitionSchema,
+  MAX_DEFINITION_BYTES,
+  publishProblems,
+  tooLargeMessage,
+  type FormDefinition,
+  type FormDefinitionInput,
+} from "@/lib/forms/definition"
 import {
   formErrorFromDatabase,
   problemsFromIssues,
@@ -183,6 +192,9 @@ export async function saveFormDraft(input: SaveFormDraftInput): Promise<FormResu
       problems,
     })
   }
+  // The builder checks this too; a save this large wouldn't fit in one request.
+  const bytes = definitionBytes(definition.data)
+  if (bytes > MAX_DEFINITION_BYTES) return fail({ code: "invalid", message: tooLargeMessage(bytes) })
 
   const { data, error } = await auth.admin.supabase.rpc("save_form_draft", {
     p_version_id: versionId.data,
@@ -193,6 +205,39 @@ export async function saveFormDraft(input: SaveFormDraftInput): Promise<FormResu
     return databaseFailure(error, "The form couldn't be saved. Your changes are still here; try again.", "save")
   }
   return { ok: true, data: { revision: data } }
+}
+
+export interface LoadedDraft {
+  revision: number
+  definition: FormDefinition
+}
+
+/**
+ * A draft as it's saved now, for the builder to offer after a save conflict:
+ * someone saved it from another tab or device, and the administrator chooses
+ * between that version and their own.
+ */
+export async function loadFormDraft(versionId: string): Promise<FormResult<LoadedDraft>> {
+  const auth = await signedInAdmin("load forms")
+  if (!auth.ok) return auth
+
+  const id = idSchema.safeParse(versionId)
+  if (!id.success) return fail({ code: "not_found", message: "This form version no longer exists." })
+  let version
+  try {
+    version = await getFormVersion(auth.admin, id.data)
+  } catch (error) {
+    console.error("[forms] load draft: loading the version failed:", error)
+    return fail({ code: "failed", message: "The saved draft couldn't be loaded. Try again." })
+  }
+  if (!version) return fail({ code: "not_found", message: "This form version no longer exists." })
+  if (version.formStatus === "archived") {
+    return fail({ code: "form_archived", message: "This form has been archived. Restore it to edit it." })
+  }
+  if (version.status !== "draft") {
+    return fail({ code: "not_a_draft", message: `Version ${version.versionNumber} is already ${version.status}.` })
+  }
+  return { ok: true, data: { revision: version.revision, definition: version.definition } }
 }
 
 // ---------------------------------------------------------------------------

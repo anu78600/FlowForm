@@ -4,7 +4,9 @@ import {
   changeQuestionType,
   copyTitle,
   createQuestion,
+  definitionBytes,
   FILE_KINDS,
+  formatBytes,
   formDefinitionSchema,
   MAX_QUESTIONS,
   publishProblems,
@@ -212,6 +214,20 @@ describe("copyTitle", () => {
     expect(long.startsWith("Copy of xxx")).toBe(true)
     expect(long.endsWith("…")).toBe(true)
     expect(formDefinitionSchema.shape.title.safeParse(long).success).toBe(true)
+  })
+})
+
+describe("the size of a save", () => {
+  it("counts the bytes a save sends, two for an accented letter", () => {
+    expect(definitionBytes({ title: "abc" })).toBe(15)
+    expect(definitionBytes({ title: "é" })).toBe(14)
+  })
+
+  it("writes sizes in kilobytes, rounded up so a form over the limit never reads as the limit", () => {
+    expect(formatBytes(0)).toBe("1 KB")
+    expect(formatBytes(850_400)).toBe("851 KB")
+    expect(formatBytes(1_000_000)).toBe("1,000 KB")
+    expect(formatBytes(1_000_001)).toBe("1,001 KB")
   })
 })
 

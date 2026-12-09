@@ -9,6 +9,38 @@ import type { Release, UpNext } from "./types"
  */
 export const releases: readonly Release[] = [
   {
+    version: "0.3.6",
+    date: "2026-12-09",
+    phase: 3,
+    title: "Drag and drop, undo and shortcuts",
+    summary:
+      "Questions can now be dragged into place with a mouse, a finger or the keyboard, copied, and grouped in sections that fold. Every change can be undone, and long forms stay quick to edit.",
+    changes: {
+      new: [
+        "Drag a question to a new place with the mouse, or with a finger on its move handle. With the keyboard, press Space on the handle, move it with the arrow keys and press Space again.",
+        "Drag a question type from the list on the left onto the form, and it's added just where you let go.",
+        "Dragging a section takes its questions with it, so each part of a form moves as a whole.",
+        "Screen readers say where a dragged question would go, such as “Position 3 of 7, after question 2”, and where it was dropped.",
+        "Duplicate any question with one click. A copy of a section brings its questions too.",
+        "Sections fold, so a long form shows only the part you're working on. “Fold all” and “Unfold all” are just above the questions.",
+        "Undo and Redo, at the top and with Ctrl+Z and Ctrl+Shift+Z, take back any change to the form, up to the last 100. Typing in one box counts as one change.",
+        "Keyboard shortcuts on the questions: the arrow keys move between them, Alt with an arrow moves one, Ctrl+D duplicates it and Delete removes it. Press ? to see them all.",
+        "Ctrl+S saves straight away, or says why the form can't be saved yet.",
+        "A form close to the most one save can hold, 1,000 KB, says so. One over it can't be saved, and the message says what to shorten.",
+      ],
+      improved: [
+        "When the form was saved in another tab first, saving now pauses and “Compare and choose” lists what differs. Keep either version, and saving carries on without reloading the page.",
+        "Typing stays quick in long forms, because a change now redraws only the question it's in rather than every question.",
+        "Deleting a section keeps its questions where they were, and the message that follows says so.",
+        "Long help texts and descriptions scroll inside their box instead of stretching the settings.",
+        "Undo and Redo show their keyboard shortcuts when you point at them.",
+      ],
+      docs: [
+        "The progress list and the folder guide describe the dragging, the undo history and the size a save can hold.",
+      ],
+    },
+  },
+  {
     version: "0.3.5",
     date: "2026-12-09",
     phase: 3,
@@ -300,6 +332,6 @@ export const releases: readonly Release[] = [
 export const upNext: UpNext | null = {
   phase: 3,
   summary:
-    "Drag and drop in the builder, duplicating questions and keyboard shortcuts; then a preview on a phone and a computer, and publishing versions with a summary of what changed.",
+    "A preview of each form on a phone and a computer, with every question type as people will see it; then publishing versions with a summary of what changed.",
   needs: null,
 }

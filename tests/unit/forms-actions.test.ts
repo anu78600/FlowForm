@@ -8,10 +8,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { refresh } from "next/cache"
 
-import { createQuestion, formDefinitionSchema, type FormDefinition, type Question } from "@/lib/forms/definition"
+import {
+  createQuestion,
+  formDefinitionSchema,
+  MAX_OPTIONS,
+  type FormDefinition,
+  type Question,
+} from "@/lib/forms/definition"
 import {
   createForm,
   duplicateForm,
+  loadFormDraft,
   openFormDraft,
   publishFormVersion,
   saveFormDraft,
@@ -142,6 +149,7 @@ describe("every action", () => {
     createForm: () => createForm({ title: "Site visit" }),
     saveFormDraft: () => saveFormDraft({ versionId: VERSION_ID, revision: 0, definition: ready() }),
     openFormDraft: () => openFormDraft(FORM_ID),
+    loadFormDraft: () => loadFormDraft(VERSION_ID),
     publishFormVersion: () => publishFormVersion({ versionId: VERSION_ID, revision: 4 }),
     duplicateForm: () => duplicateForm(FORM_ID),
     setFormStatus: () => setFormStatus(FORM_ID, "closed"),
@@ -287,12 +295,65 @@ describe("saveFormDraft", () => {
     expect(rpcCalls).toEqual([])
   })
 
+  it("refuses a draft too large for one save", async () => {
+    const options = Array.from({ length: MAX_OPTIONS }, (_, i) => ({
+      value: `v${i}`,
+      label: `${"x".repeat(250)} ${i}`,
+    }))
+    const lists = Array.from(
+      { length: 20 },
+      (_, i) => ({ ...createQuestion("dropdown"), key: `list_${i}`, title: `List ${i}`, options }) as Question,
+    )
+    const result = await saveFormDraft({ versionId: VERSION_ID, revision: 7, definition: definition(lists) })
+    expect(result).toMatchObject({ ok: false, error: { code: "invalid" } })
+    expect(!result.ok && result.error.message).toMatch(
+      /^This form is too large to save: 1,\d{3} KB, and a save holds 1,000 KB\./,
+    )
+    expect(rpcCalls).toEqual([])
+  })
+
   it("reports a save made elsewhere in the meantime", async () => {
     const message = "This draft was saved somewhere else since you opened it."
     answer("save_form_draft", { error: { code: "P0001", hint: "stale_revision", message } })
     expect(await saveFormDraft({ versionId: VERSION_ID, revision: 3, definition: ready() })).toEqual({
       ok: false,
       error: { code: "stale_revision", message },
+    })
+  })
+})
+
+describe("loadFormDraft", () => {
+  it("returns the draft as it's saved now, with its revision", async () => {
+    const content = ready()
+    answer("get_form_version", { data: storedVersion(content, { revision: 9 }) })
+    expect(await loadFormDraft(VERSION_ID)).toEqual({ ok: true, data: { revision: 9, definition: content } })
+    expect(called("get_form_version")).toEqual([{ fn: "get_form_version", args: { p_version_id: VERSION_ID } }])
+  })
+
+  it("says when the draft is gone, published or archived", async () => {
+    answer("get_form_version", { error: { code: "P0001", hint: "not_found", message: "Not found" } })
+    expect(await loadFormDraft(VERSION_ID)).toMatchObject({ ok: false, error: { code: "not_found" } })
+
+    answer("get_form_version", { data: storedVersion(ready(), { status: "published", version_number: 3 }) })
+    expect(await loadFormDraft(VERSION_ID)).toEqual({
+      ok: false,
+      error: { code: "not_a_draft", message: "Version 3 is already published." },
+    })
+
+    answer("get_form_version", { data: storedVersion(ready(), { form_status: "archived" }) })
+    expect(await loadFormDraft(VERSION_ID)).toMatchObject({ ok: false, error: { code: "form_archived" } })
+  })
+
+  it("treats an address that isn't a version as missing", async () => {
+    expect(await loadFormDraft("not-a-uuid")).toMatchObject({ ok: false, error: { code: "not_found" } })
+    expect(rpcCalls).toEqual([])
+  })
+
+  it("reports a failure to load without detail", async () => {
+    answer("get_form_version", { error: { code: "08006", message: "connection to 10.0.0.4 failed" } })
+    expect(await loadFormDraft(VERSION_ID)).toEqual({
+      ok: false,
+      error: { code: "failed", message: "The saved draft couldn't be loaded. Try again." },
     })
   })
 })

@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, CornerDownLeft, Search } from "lucide-react"
 import type { Route } from "next"
 import { useRouter } from "next/navigation"
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,19 +16,9 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { useIsApple } from "@/hooks/use-is-apple"
 
 import { navActions, navItems, type NavLink } from "./nav-config"
-
-const noSubscribe = () => () => {}
-
-/** Apple keyboards say ⌘, the rest say Ctrl. The server cannot know, so it renders Ctrl. */
-function useIsApple() {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent),
-    () => false,
-  )
-}
 
 /** Search or jump to any admin page or action. Opens with ⌘K or Ctrl+K from anywhere. */
 export function CommandMenu() {

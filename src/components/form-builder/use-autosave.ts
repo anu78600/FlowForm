@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useEffectEvent, useMemo, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import type { FormDefinition } from "@/lib/forms/definition"
 import type { FormError, FormErrorCode } from "@/lib/forms/errors"
@@ -8,7 +8,6 @@ import { saveFormDraft } from "@/server/actions/forms"
 
 /** After one of these, saving again can't help until the page is reloaded. */
 const STOPPING: ReadonlySet<FormErrorCode> = new Set([
-  "stale_revision",
   "not_a_draft",
   "form_archived",
   "not_found",
@@ -41,20 +40,46 @@ export type SaveStatus =
   | { state: "retrying"; error: FormError }
   /** The server refused this draft; editing it tries again. */
   | { state: "rejected"; error: FormError }
-  /** Saving has stopped until the page is reloaded, such as after a change made in another tab. */
+  /** Someone saved the draft elsewhere since this page last did: saving waits until one version is chosen. */
+  | { state: "conflict"; error: FormError }
+  /** Saving has stopped until the page is reloaded, such as after the draft was published elsewhere. */
   | { state: "stopped"; error: FormError }
 
 type Phase =
   | { name: "idle" }
   | { name: "saving" }
   | { name: "retrying"; error: FormError }
-  | { name: "rejected"; error: FormError; json: string }
+  | { name: "rejected"; error: FormError; definition: FormDefinition }
+  | { name: "conflict"; error: FormError }
   | { name: "stopped"; error: FormError }
+
+/** The draft as saved elsewhere, loaded after a conflict. */
+export interface LatestDraft {
+  revision: number
+  definition: FormDefinition
+}
+
+export interface Autosave {
+  status: SaveStatus
+  /** The page has changes the server doesn't have yet. */
+  unsaved: boolean
+  /** After a failure, tries again now rather than after the wait. */
+  retryNow: () => void
+  /** Saves now rather than after a pause in typing, if there's anything to save. */
+  saveNow: () => void
+  /**
+   * Ends a conflict. `latest` is the draft as saved elsewhere: the page has
+   * either taken it on (so nothing needs saving) or, with `keepThisPage`,
+   * saves its own draft over it straight away.
+   */
+  resolveConflict: (latest: LatestDraft, keepThisPage: boolean) => void
+}
 
 /**
  * Saves the draft a moment after each change, one save at a time. Each save
  * names the revision it started from, so a change made elsewhere (another tab,
- * another administrator) is never overwritten: saving stops and says so.
+ * another administrator) is never overwritten unseen: saving pauses until the
+ * administrator chooses which version to keep.
  */
 export function useAutosave({
   enabled,
@@ -70,49 +95,66 @@ export function useAutosave({
   definition: FormDefinition
   /** False while the draft has problems that would stop the save. */
   canSave: boolean
-}): { status: SaveStatus; unsaved: boolean; retryNow: () => void } {
-  const json = useMemo(() => JSON.stringify(definition), [definition])
-  const [savedJson, setSavedJson] = useState(json)
+}): Autosave {
+  // The draft as the server has it. Each edit makes a new draft object, so
+  // comparing objects says whether there's anything to save without turning a
+  // large form into JSON on every keystroke; undoing back to it counts as saved.
+  const [saved, setSaved] = useState(definition)
+  const savedJson = useRef<{ of: FormDefinition; json: string } | null>(null)
   const [revision, setRevision] = useState(initialRevision)
   const [phase, setPhase] = useState<Phase>({ name: "idle" })
   const [failures, setFailures] = useState(0)
   const [savedAt, setSavedAt] = useState<number | null>(null)
+  const [rushed, setRushed] = useState(false)
 
-  const unsaved = json !== savedJson
-  const ready = phase.name === "idle" || (phase.name === "rejected" && phase.json !== json)
+  const unsaved = definition !== saved
+  const ready = phase.name === "idle" || (phase.name === "rejected" && phase.definition !== definition)
 
   const save = useEffectEvent(async () => {
+    setRushed(false)
     if (!versionId) return
-    const sentJson = json
+    const sent = definition
+    const json = JSON.stringify(sent)
+    const before = savedJson.current?.of === saved ? savedJson.current.json : JSON.stringify(saved)
+    if (json === before) {
+      // Changed and changed back: the server has this already.
+      savedJson.current = { of: sent, json }
+      setSaved(sent)
+      return
+    }
+
     setPhase({ name: "saving" })
     let result: Awaited<ReturnType<typeof saveFormDraft>>
     try {
-      result = await saveFormDraft({ versionId, revision, definition })
+      result = await saveFormDraft({ versionId, revision, definition: sent })
     } catch {
       result = { ok: false, error: UNREACHABLE }
     }
     if (result.ok) {
+      savedJson.current = { of: sent, json }
+      setSaved(sent)
       setRevision(result.data.revision)
-      setSavedJson(sentJson)
       setSavedAt(Date.now())
       setFailures(0)
       setPhase({ name: "idle" })
+    } else if (result.error.code === "stale_revision") {
+      setPhase({ name: "conflict", error: result.error })
     } else if (STOPPING.has(result.error.code)) {
       setPhase({ name: "stopped", error: result.error })
     } else if (result.error.code === "invalid") {
-      setPhase({ name: "rejected", error: result.error, json: sentJson })
+      setPhase({ name: "rejected", error: result.error, definition: sent })
     } else {
       setFailures((n) => n + 1)
       setPhase({ name: "retrying", error: result.error })
     }
   })
 
-  // Save once the draft has been still for a moment. Each change restarts the wait.
+  // Save once the draft has been still for a moment, or at once when asked. Each change restarts the wait.
   useEffect(() => {
     if (!enabled || !unsaved || !canSave || !ready) return
-    const timer = setTimeout(() => void save(), QUIET_MS)
+    const timer = setTimeout(() => void save(), rushed ? 0 : QUIET_MS)
     return () => clearTimeout(timer)
-  }, [enabled, unsaved, canSave, ready, json])
+  }, [enabled, unsaved, canSave, ready, definition, rushed])
 
   // After a failure, wait longer each time, then try again.
   useEffect(() => {
@@ -144,6 +186,7 @@ export function useAutosave({
   let status: SaveStatus
   if (!enabled) status = { state: "off" }
   else if (phase.name === "stopped") status = { state: "stopped", error: phase.error }
+  else if (phase.name === "conflict") status = { state: "conflict", error: phase.error }
   else if (phase.name === "saving") status = { state: "saving" }
   else if (phase.name === "retrying") status = { state: "retrying", error: phase.error }
   else if (phase.name === "rejected" && !ready) status = { state: "rejected", error: phase.error }
@@ -151,5 +194,22 @@ export function useAutosave({
   else if (!canSave) status = { state: "blocked" }
   else status = { state: "waiting" }
 
-  return { status, unsaved, retryNow: () => setPhase({ name: "idle" }) }
+  return {
+    status,
+    unsaved,
+    retryNow: () => setPhase({ name: "idle" }),
+    saveNow: () => {
+      if (!enabled || !unsaved) return
+      setRushed(true)
+      if (phase.name === "retrying") setPhase({ name: "idle" })
+    },
+    resolveConflict: (latest, keepThisPage) => {
+      savedJson.current = null
+      setSaved(latest.definition)
+      setRevision(latest.revision)
+      setFailures(0)
+      setRushed(keepThisPage)
+      setPhase({ name: "idle" })
+    },
+  }
 }

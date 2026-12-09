@@ -2,21 +2,49 @@
 
 import { ExternalLink } from "lucide-react"
 import type { Route } from "next"
-import { useCallback, useDeferredValue, useEffect, useId, useMemo, useReducer, useRef, useState } from "react"
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react"
+import { toast } from "sonner"
 
 import { Notice } from "@/components/feedback/notice"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { builderReducer, checkDraft, initialBuilderState, type DraftCheck } from "@/lib/forms/builder"
-import { MAX_QUESTIONS, type FormDefinition, type Question } from "@/lib/forms/definition"
+import {
+  builderReducer,
+  canRedo,
+  canUndo,
+  checkDraft,
+  initialBuilderState,
+  type BuilderAction,
+  type DraftCheck,
+} from "@/lib/forms/builder"
+import {
+  formatBytes,
+  MAX_DEFINITION_BYTES,
+  MAX_QUESTIONS,
+  type FormDefinition,
+  type Question,
+} from "@/lib/forms/definition"
 import type { FormErrorCode } from "@/lib/forms/errors"
 import { QUESTION_TYPE_INFO, type AnswerKind, type QuestionType } from "@/lib/forms/question-types"
 import { describeRepair, type FormStatus, type Repair } from "@/lib/forms/stored"
 
 import { BuilderHeader } from "./builder-header"
 import { blockName, Canvas, type IssueCount } from "./canvas"
+import { ConflictDialog } from "./conflict-dialog"
+import { BuilderDnd } from "./dnd"
 import { QuestionPalette } from "./palette"
 import { SettingsPanel } from "./settings-panel"
+import { ShortcutsDialog } from "./shortcuts-dialog"
 import { useAutosave } from "./use-autosave"
 
 /** What the page hands the builder: plain data, so it can cross from the server. */
@@ -39,6 +67,9 @@ export interface BuilderSource {
 
 /** The settings move into a sheet below this width of the builder, in pixels (the @3xl container size). */
 const WIDE_PX = 768
+
+/** A notice says the form is getting large past this share of what one save can hold. */
+const SIZE_WARNING = 0.8
 
 /** Each question's number among those people answer; null for sections and information. */
 function questionNumbers(questions: readonly Question[]): (number | null)[] {
@@ -69,7 +100,6 @@ function countIssues(check: DraftCheck): { byQuestion: Map<string, IssueCount>; 
 }
 
 const STOPPED_TITLES: Partial<Record<FormErrorCode, string>> = {
-  stale_revision: "This draft was changed somewhere else",
   not_a_draft: "This draft has been published",
   form_archived: "This form has been archived",
   not_found: "This form no longer exists",
@@ -91,17 +121,50 @@ function subtitleFor(source: BuilderSource): string {
   return parts.join(" · ")
 }
 
+const TEXT_INPUT_TYPES = new Set([
+  "text",
+  "search",
+  "email",
+  "url",
+  "tel",
+  "password",
+  "number",
+  "date",
+  "time",
+  "datetime-local",
+  "month",
+  "week",
+])
+
+/** A field where typing goes, which keeps its own undo and shortcuts. */
+function isTextEntry(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true
+  return target instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(target.type)
+}
+
+/** Inside a dialog or menu other than the builder's own settings sheet. */
+function inOtherLayer(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  const layer = target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')
+  return layer !== null && !layer.hasAttribute("data-builder-sheet")
+}
+
+/** Where a new question goes: after the selected one, at the end, or just before another (when dropped there). */
+type AddAt = "after-selected" | "end" | { before: string }
+
 /**
  * The form builder: question types on the left, the form in the middle and
  * the selected question's settings on the right. On narrower screens the
  * types are in a menu and the settings open in a sheet. Every change is kept
- * in one reducer (lib/forms/builder.ts) and saved a moment later.
+ * in one reducer (lib/forms/builder.ts), can be undone, and is saved a moment
+ * later.
  */
 export function FormBuilder({ source }: { source: BuilderSource }) {
   const [state, dispatch] = useReducer(builderReducer, source, (start) =>
     initialBuilderState(start.definition, new Map(start.earlierKinds)),
   )
-  const { definition, selectedId, earlierKinds } = state
+  const { definition, selectedId, earlierKinds, folded } = state
   const { questions } = definition
 
   // The checks can lag a keystroke behind on a long form, so typing stays quick.
@@ -117,6 +180,7 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
     definition,
     canSave: check.errors.length === 0,
   })
+  const { status } = autosave
 
   const selectedIndex = selectedId === null ? -1 : questions.findIndex((question) => question.id === selectedId)
   const selected = selectedIndex === -1 ? null : questions[selectedIndex]
@@ -135,6 +199,11 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
     return () => observer.disconnect()
   }, [])
 
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [conflictOpen, setConflictOpen] = useState(false)
+  const announcer = useRef<HTMLParagraphElement>(null)
+  const dragging = useRef(false)
+
   // Moving focus into the settings, once they show the right question.
   const panelId = useId()
   const pendingField = useRef<"title" | "problem" | null>(null)
@@ -146,7 +215,8 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
       const field =
         target === "title"
           ? (document.getElementById(`${panelId}-title`) ?? document.getElementById(`${panelId}-form-title`))
-          : panel?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          : (panel?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+            panel?.querySelector<HTMLElement>("[data-problem]"))
       field?.focus()
       if (target === "title" && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
         field.select()
@@ -178,6 +248,39 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
     focusPanelField(target)
   }, [focusRequests, wide, focusPanelField])
 
+  const focusCard = (id: string | null) => {
+    const selector = id === null ? "[data-form-card]" : `[data-card="${id}"] [data-card-select]`
+    document.querySelector<HTMLElement>(selector)?.focus()
+  }
+
+  // After undo or redo, focus may have been on a card that's gone: go to the selected card instead.
+  const afterHistory = useRef(false)
+  useEffect(() => {
+    if (!afterHistory.current) return
+    afterHistory.current = false
+    const active = document.activeElement
+    if (active && active !== document.body && active.isConnected) return
+    focusCard(selectedId)
+  })
+
+  const announce = (message: string) => {
+    if (announcer.current) announcer.current.textContent = message
+  }
+
+  const undo = () => {
+    if (!canUndo(state)) return announce("Nothing to undo.")
+    afterHistory.current = true
+    dispatch({ type: "history/undo" })
+    announce("Undone.")
+  }
+
+  const redo = () => {
+    if (!canRedo(state)) return announce("Nothing to redo.")
+    afterHistory.current = true
+    dispatch({ type: "history/redo" })
+    announce("Redone.")
+  }
+
   const open = useCallback(
     (id: string | null) => {
       dispatch({ type: "select", id })
@@ -196,13 +299,21 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
   )
 
   const add = useCallback(
-    (type: QuestionType, atEnd: boolean) => {
-      dispatch({ type: "question/add", questionType: type, atEnd })
+    (type: QuestionType, at: AddAt) => {
+      const action: BuilderAction =
+        at === "end"
+          ? { type: "question/add", questionType: type, atEnd: true }
+          : at === "after-selected"
+            ? { type: "question/add", questionType: type }
+            : { type: "question/add", questionType: type, before: at.before }
+      dispatch(action)
       requestFocus("title")
       if (!wide) setSheetOpen(true)
     },
     [wide, requestFocus],
   )
+
+  const addAfterSelected = useCallback((type: QuestionType) => add(type, "after-selected"), [add])
 
   const showProblem = useCallback(() => {
     const first = check.errors[0]
@@ -212,10 +323,57 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
     if (!wide) setSheetOpen(true)
   }, [check, wide, requestFocus])
 
-  const focusCard = (id: string | null) => {
-    const selector = id === null ? "[data-form-card]" : `[data-card="${id}"] [data-card-select]`
-    document.querySelector<HTMLElement>(selector)?.focus()
+  /** Ctrl+S or ⌘S: save now, or say why it can't be. */
+  const saveNow = () => {
+    if (source.mode === "try") {
+      toast.info("Preview mode: nothing is saved", {
+        id: "save-now",
+        description: "Connect the database to save forms.",
+      })
+    } else if (status.state === "blocked" || status.state === "rejected") {
+      showProblem()
+    } else if (status.state === "conflict") {
+      setConflictOpen(true)
+    } else if (status.state === "stopped") {
+      toast.error(STOPPED_TITLES[status.error.code] ?? "Saving has stopped", {
+        id: "save-now",
+        description: status.error.message,
+      })
+    } else if (status.state === "saved") {
+      toast("Everything is saved", { id: "save-now", duration: 2000 })
+    } else {
+      autosave.saveNow()
+    }
   }
+
+  // The builder's shortcuts, from anywhere on the page. Undo and redo leave text boxes their own.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing) return
+    const mod = event.metaKey || event.ctrlKey
+    const key = event.key.toLowerCase()
+    if (mod && !event.altKey && !event.shiftKey && key === "s") {
+      event.preventDefault()
+      saveNow()
+      return
+    }
+    if (dragging.current || isTextEntry(event.target) || inOtherLayer(event.target)) return
+    if (mod && !event.altKey && key === "z") {
+      event.preventDefault()
+      if (event.shiftKey) redo()
+      else undo()
+    } else if (event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && key === "y") {
+      event.preventDefault()
+      redo()
+    } else if (event.key === "?" && !mod && !event.altKey) {
+      event.preventDefault()
+      setShortcutsOpen(true)
+    }
+  })
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event)
+    window.addEventListener("keydown", listener)
+    return () => window.removeEventListener("keydown", listener)
+  }, [])
 
   const panelTitle = selected ? blockName(selected, selectedNumber) : "Form settings"
   const panel = (inSheet: boolean) => (
@@ -231,9 +389,9 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
     />
   )
 
-  const { status } = autosave
   const stoppedTitle = status.state === "stopped" ? STOPPED_TITLES[status.error.code] : undefined
   const sticky = "sticky top-[8.25rem] max-h-[calc(100dvh-9.25rem)] overflow-y-auto overscroll-contain"
+  const nearlyFull = check.bytes > MAX_DEFINITION_BYTES * SIZE_WARNING && check.bytes <= MAX_DEFINITION_BYTES
 
   return (
     <div ref={root} className="@container">
@@ -246,11 +404,27 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
             : { href: "/admin/forms/create", label: "Back to create form" }
         }
         status={status}
+        history={{ canUndo: canUndo(state), canRedo: canRedo(state), onUndo: undo, onRedo: redo }}
         onRetry={autosave.retryNow}
         onShowProblem={showProblem}
+        onChooseVersion={() => setConflictOpen(true)}
+        onShortcuts={() => setShortcutsOpen(true)}
       />
 
       <div className="flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4">
+        {status.state === "conflict" ? (
+          <Notice tone="danger" title="This draft was changed somewhere else">
+            <p>
+              Someone saved it from another tab or device since this page last opened or saved it. Saving is paused, so
+              nothing is overwritten until you choose which version to keep.
+            </p>
+            <div className="mt-2.5">
+              <Button type="button" size="sm" variant="outline" onClick={() => setConflictOpen(true)}>
+                Compare and choose
+              </Button>
+            </div>
+          </Notice>
+        ) : null}
         {status.state === "stopped" ? (
           <Notice tone="danger" title={stoppedTitle ?? "Saving has stopped"}>
             <p>
@@ -281,6 +455,14 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
             </div>
           </Notice>
         ) : null}
+        {nearlyFull ? (
+          <Notice tone="warning" title="This form is close to the most one save can hold">
+            <p>
+              It takes up {formatBytes(check.bytes)} of {formatBytes(MAX_DEFINITION_BYTES)}. Long lists of options and
+              long texts take the most room; past the limit, changes can&apos;t be saved.
+            </p>
+          </Notice>
+        ) : null}
         {source.repairs.length > 0 ? (
           <Notice tone="warning" title="Some settings were reset">
             <ul className="ml-4 list-disc space-y-0.5">
@@ -293,37 +475,45 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
         ) : null}
       </div>
 
-      <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[13rem_minmax(0,1fr)_20rem] @6xl:gap-6">
-        <QuestionPalette
-          className={`hidden pr-1 pb-4 @5xl:block ${sticky}`}
-          full={full}
-          onAdd={(type) => add(type, false)}
-        />
-        <Canvas
-          definition={definition}
-          selectedId={selectedId}
-          numbers={numbers}
-          issues={issues.byQuestion}
-          formIssues={issues.form}
-          full={full}
-          dispatch={dispatch}
-          onOpen={open}
-          onEdit={edit}
-          onAdd={add}
-        />
-        <div
-          ref={panelScroller}
-          id={wide ? `${panelId}-panel` : undefined}
-          className={`hidden rounded-lg bg-card p-4 shadow-xs ring-1 ring-border @3xl:block ${sticky}`}
-        >
-          {wide ? panel(false) : null}
+      <BuilderDnd
+        questions={questions}
+        folded={folded}
+        numbers={numbers}
+        dispatch={dispatch}
+        draggingRef={dragging}
+        onAddAt={(type, before) => add(type, before === null ? "end" : { before })}
+      >
+        <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[13rem_minmax(0,1fr)_20rem] @6xl:gap-6">
+          <QuestionPalette className={`hidden pr-1 pb-4 @5xl:block ${sticky}`} full={full} onAdd={addAfterSelected} />
+          <Canvas
+            definition={definition}
+            selectedId={selectedId}
+            folded={folded}
+            numbers={numbers}
+            issues={issues.byQuestion}
+            formIssues={issues.form}
+            full={full}
+            dispatch={dispatch}
+            onOpen={open}
+            onEdit={edit}
+            onAdd={(type) => add(type, "end")}
+          />
+          <div
+            ref={panelScroller}
+            id={wide ? `${panelId}-panel` : undefined}
+            className={`hidden rounded-lg bg-card p-4 shadow-xs ring-1 ring-border @3xl:block ${sticky}`}
+          >
+            {wide ? panel(false) : null}
+          </div>
         </div>
-      </div>
+      </BuilderDnd>
+      <p ref={announcer} className="sr-only" aria-live="polite" />
 
       {wide ? null : (
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetContent
             side="right"
+            data-builder-sheet
             className="gap-0 overflow-y-auto overscroll-contain data-[side=right]:w-full data-[side=right]:sm:max-w-md"
             onOpenAutoFocus={(event) => {
               const target = pendingField.current
@@ -348,6 +538,25 @@ export function FormBuilder({ source }: { source: BuilderSource }) {
           </SheetContent>
         </Sheet>
       )}
+
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      {source.mode === "edit" && source.versionId ? (
+        <ConflictDialog
+          open={conflictOpen}
+          onOpenChange={setConflictOpen}
+          versionId={source.versionId}
+          current={definition}
+          onChoose={(latest, keepThisPage) => {
+            if (!keepThisPage) dispatch({ type: "definition/replace", definition: latest.definition })
+            autosave.resolveConflict(latest, keepThisPage)
+            setConflictOpen(false)
+            toast.success(keepThisPage ? "Saving this page's version" : "Showing the saved version", {
+              description: keepThisPage ? undefined : "Undo starts again from here.",
+            })
+          }}
+          onChosenFocus={() => focusCard(selectedId)}
+        />
+      ) : null}
     </div>
   )
 }
