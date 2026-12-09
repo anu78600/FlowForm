@@ -16,7 +16,7 @@ export default function ResponsesPage() {
     <>
       <PageHeader
         title="Responses"
-        description="Every submitted report across all forms: search, filter, review, correct and export."
+        description="Every response to every form: search, filter, review and export to Excel or CSV."
       />
       <Suspense fallback={<CardSkeleton />}>
         <ResponsesContent />
@@ -35,7 +35,12 @@ async function ResponsesContent() {
       emptyTitle="No responses yet"
       noun={["response", "responses"]}
       existing={existing}
-      description="Reports appear here as in-charges submit them, one per site per week, each with a reference number such as FF-7K2Q-X9MD."
+      description={
+        <>
+          Responses appear here as people submit them, each with its own reference number, such as{" "}
+          <span className="code-id">FF-7K2Q-X9MD</span>.
+        </>
+      }
       action={
         <Button variant="outline" disabled>
           <Download data-icon="inline-start" aria-hidden />
@@ -43,7 +48,7 @@ async function ResponsesContent() {
         </Button>
       }
       phase={7}
-      phaseText="Respondents can submit from Phase 5; this table, review and exports arrive with responses and exports"
+      phaseText="Forms take responses from Phase 5; this table, review and exports follow with responses and exports"
     />
   )
 }

@@ -35,7 +35,7 @@ async function PeriodsContent() {
       emptyTitle="No reporting periods yet"
       noun={["reporting period", "reporting periods"]}
       existing={existing}
-      description="Create a weekly cycle and generate its periods in one step: each opens on Monday, is due on Sunday at 23:59, and accepts late reports until Tuesday at 12:00."
+      description="Create a cycle, such as weekly, and generate its periods in one step. By default each opens on Monday, is due on Sunday at 23:59, and accepts late reports until Tuesday at 12:00."
       action={
         <Button disabled>
           <Plus data-icon="inline-start" aria-hidden />

@@ -16,7 +16,7 @@ export default function SitesPage() {
     <>
       <PageHeader
         title="Sites & locations"
-        description="Every construction site, its Site ID, region, contract value weight and the in-charge who reports for it."
+        description="The places your recurring reports come from, such as sites, branches or stores, each with its own ID and the person who reports for it."
       />
       <Suspense fallback={<CardSkeleton />}>
         <SitesContent />
@@ -32,10 +32,10 @@ async function SitesContent() {
   return (
     <ModulePending
       icon={MapPin}
-      emptyTitle="No sites yet"
+      emptyTitle="No sites or locations yet"
       noun={["site", "sites"]}
       existing={existing}
-      description="Import all your sites from an Excel or CSV file, check every row before saving, then assign each site to its in-charge."
+      description="Import them from an Excel or CSV file, check every row before saving, then assign each one to the person who reports for it."
       action={
         <div className="flex flex-wrap justify-center gap-2">
           <Button disabled>

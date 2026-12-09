@@ -227,3 +227,10 @@
     @apply rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.8125rem] text-foreground;
   }
 }
+
+/* A faint dot grid: the backdrop of the overview hero and of empty states.
+   Pair it with a mask (mask-radial-*) so it fades out instead of ending. */
+@utility dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, var(--border-strong) 1px, transparent 0);
+  background-size: 18px 18px;
+}

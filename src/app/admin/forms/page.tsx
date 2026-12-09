@@ -16,7 +16,7 @@ export default function FormsPage() {
     <>
       <PageHeader
         title="Forms"
-        description="Questionnaires and weekly site reports: build them, publish them and share them with your in-charges."
+        description="Build forms and surveys, publish them, and share them by link, QR code or embed code."
       />
       <Suspense fallback={<CardSkeleton />}>
         <FormsContent />
@@ -35,7 +35,7 @@ async function FormsContent() {
       emptyTitle="No forms yet"
       noun={["form", "forms"]}
       existing={existing}
-      description="Create a questionnaire from 16 question types, publish it as version 1, and edit later versions without disturbing the live one."
+      description="Build a form or survey from any of the question types, publish it, and keep improving it in new versions without disturbing the live one."
       action={
         <Button disabled>
           <Plus data-icon="inline-start" aria-hidden />

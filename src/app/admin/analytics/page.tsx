@@ -14,7 +14,7 @@ export default function AnalyticsPage() {
     <>
       <PageHeader
         title="Analytics"
-        description="Completion, progress and issues by site, in-charge and week, as simple or contract-value-weighted averages."
+        description="A chart for every question, response trends over time, and dashboards for recurring reports."
       />
       <Suspense fallback={<CardSkeleton />}>
         <AnalyticsContent />
@@ -29,9 +29,9 @@ async function AnalyticsContent() {
     <ModulePending
       icon={ChartColumn}
       emptyTitle="Nothing to analyse yet"
-      noun={["report", "reports"]}
+      noun={["response", "responses"]}
       existing={null}
-      description="Once weekly reports come in, this page shows completion trends, the spread of progress across sites, the lowest ten sites and the most common issues, each with a table view."
+      description="Once responses come in, every question gets the chart that suits it, with filters, drill-down to the responses behind it, and a table view of every chart."
       phase={8}
       phaseText="Charts arrive with analytics and dashboards"
     />

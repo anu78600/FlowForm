@@ -1,156 +1,181 @@
-import { ArrowRight, CircleCheck, CircleDashed, type LucideIcon } from "lucide-react"
-import type { Metadata, Route } from "next"
-import Link from "next/link"
+import { FileText, Inbox, MapPin, Users } from "lucide-react"
+import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { CardSkeleton } from "@/components/feedback/skeletons"
-import { PageHeader } from "@/components/layout/page-header"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { OverviewSkeleton } from "@/components/feedback/skeletons"
+import { ChecklistCard, type ChecklistStep } from "@/components/overview/checklist-card"
+import { StatTiles, type StatTile } from "@/components/overview/stat-tiles"
+import { WelcomeHero } from "@/components/overview/welcome-hero"
+import { WorkspaceSummary } from "@/components/overview/workspace-summary"
+import { Badge } from "@/components/ui/badge"
+import { formatLongDay, greetingFor, hourOfDay } from "@/lib/dates"
 import { requireAdmin } from "@/server/auth"
 import { getSetupProgress, type SetupProgress } from "@/server/queries/overview"
+import { getSettings, SETTINGS_DEFAULTS } from "@/server/queries/settings"
 
 export const metadata: Metadata = { title: "Overview" }
 
+/**
+ * The overview until the live dashboard replaces it (Phase 8): a greeting,
+ * headline counts and two setup checklists, all read from the database.
+ */
 export default function OverviewPage() {
   return (
-    <>
-      <PageHeader
-        title="Overview"
-        description="Get FormFlow ready for weekly site reporting. The live dashboard replaces this checklist in Phase 8."
-      />
-      <Suspense fallback={<CardSkeleton rows={6} />}>
-        <SetupChecklist />
-      </Suspense>
-    </>
+    <Suspense fallback={<OverviewSkeleton />}>
+      <Overview />
+    </Suspense>
   )
 }
 
-interface Step {
-  title: string
-  detail: string
-  href: Route
-  /** Null in preview mode, where there is nothing to count. */
-  status: { done: boolean; summary: string } | null
-  phase: number | null
-}
+type Count = (value: number, one: string, many: string) => string
 
-function plural(count: number, one: string, many: string) {
-  return `${count.toLocaleString("en-IN")} ${count === 1 ? one : many}`
-}
-
-function buildSteps(progress: SetupProgress | null): Step[] {
-  const p = progress
+function firstFormSteps(p: SetupProgress | null, count: Count): ChecklistStep[] {
   return [
     {
-      title: "Add your sites",
-      detail: "Import every site from Excel with its Site ID, region and contract value.",
-      href: "/admin/sites",
-      status: p && { done: p.sites > 0, summary: plural(p.sites, "active site", "active sites") },
-      phase: 6,
-    },
-    {
-      title: "Add in-charges and assign their sites",
-      detail: "For example Rahul Sharma for A1 to A4, Amit Verma for A5 and A6.",
-      href: "/admin/users",
-      status: p && {
-        done: p.respondents > 0 && p.assignments > 0,
-        summary: `${plural(p.respondents, "in-charge", "in-charges")}, ${plural(p.assignments, "assignment", "assignments")}`,
-      },
-      phase: 6,
-    },
-    {
-      title: "Create the weekly reporting periods",
-      detail: "Monday to Sunday, due Sunday 23:59, late reports accepted until Tuesday 12:00.",
-      href: "/admin/periods",
-      status: p && { done: p.periods > 0, summary: plural(p.periods, "period", "periods") },
-      phase: 6,
-    },
-    {
-      title: "Build and publish the weekly site report form",
-      detail: "Choose the questions, preview it on a phone, then publish version 1.",
-      href: "/admin/forms",
-      status: p && {
-        done: p.publishedForms > 0,
-        summary: `${plural(p.forms, "form", "forms")}, ${p.publishedForms.toLocaleString("en-IN")} published`,
-      },
+      title: "Create a form",
+      detail: "Start from a blank form or a template, with any of the question types you need.",
+      href: "/admin/forms/create",
+      status: p && { done: p.forms > 0, summary: count(p.forms, "form", "forms") },
       phase: 3,
     },
     {
-      title: "Send each in-charge their personal link",
-      detail: "Copy the links or export them for WhatsApp.",
-      href: "/admin/users",
-      status: p && { done: p.activeLinks > 0, summary: plural(p.activeLinks, "active link", "active links") },
-      phase: 6,
+      title: "Publish it",
+      detail:
+        "Preview it on a phone, then publish. Later edits become new versions, so answers already given stay intact.",
+      href: "/admin/forms",
+      status: p && { done: p.publishedForms > 0, summary: `${count(p.publishedForms, "form", "forms")} published` },
+      phase: 3,
     },
     {
-      title: "Collect the first reports",
-      detail: "One report per site per week; a second one for the same site and week is refused.",
+      title: "Share it and collect responses",
+      detail: "Share a link, a QR code or an embed code. Every response gets its own reference number.",
       href: "/admin/responses",
-      status: p && { done: p.submissions > 0, summary: plural(p.submissions, "report", "reports") },
+      status: p && { done: p.submissions > 0, summary: count(p.submissions, "response", "responses") },
       phase: 5,
     },
   ]
 }
 
-async function SetupChecklist() {
-  const admin = await requireAdmin()
-  const progress = admin.status === "admin" ? await getSetupProgress(admin) : null
-  const steps = buildSteps(progress)
-  const done = steps.filter((step) => step.status?.done).length
-
-  return (
-    <Card className="max-w-4xl">
-      <CardHeader>
-        <CardTitle>
-          <h2>Getting started</h2>
-        </CardTitle>
-        <CardDescription>
-          {progress
-            ? `${done} of ${steps.length} steps done. The numbers are read from your database.`
-            : "Preview mode: connect the database to track your progress."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="gap-0 px-0">
-        <ol className="divide-y divide-border border-t border-border">
-          {steps.map((step, index) => (
-            <li key={step.title}>
-              <StepRow step={step} number={index + 1} />
-            </li>
-          ))}
-        </ol>
-      </CardContent>
-    </Card>
-  )
+function recurringReportSteps(p: SetupProgress | null, count: Count): ChecklistStep[] {
+  return [
+    {
+      title: "Add your sites and locations",
+      detail: "Import them from an Excel or CSV file, each with its own ID.",
+      href: "/admin/sites",
+      status: p && { done: p.sites > 0, summary: count(p.sites, "active site", "active sites") },
+      phase: 6,
+    },
+    {
+      title: "Add the people who report",
+      detail: "Assign each person the sites they report for.",
+      href: "/admin/users",
+      status: p && {
+        done: p.respondents > 0 && p.assignments > 0,
+        summary: `${count(p.respondents, "person", "people")}, ${count(p.assignments, "assignment", "assignments")}`,
+      },
+      phase: 6,
+    },
+    {
+      title: "Set the reporting periods",
+      detail: "For example weekly from Monday, due on Sunday at 23:59, with a late window after it.",
+      href: "/admin/periods",
+      status: p && { done: p.periods > 0, summary: count(p.periods, "period", "periods") },
+      phase: 6,
+    },
+    {
+      title: "Send everyone their personal link",
+      detail: "Copy each link, or export the list with a ready-made WhatsApp message.",
+      href: "/admin/users",
+      status: p && { done: p.activeLinks > 0, summary: count(p.activeLinks, "active link", "active links") },
+      phase: 6,
+    },
+  ]
 }
 
-function StepRow({ step, number }: { step: Step; number: number }) {
-  const done = step.status?.done ?? false
-  const Icon: LucideIcon = done ? CircleCheck : CircleDashed
+async function Overview() {
+  const admin = await requireAdmin()
+
+  let progress: SetupProgress | null = null
+  let settings: typeof SETTINGS_DEFAULTS = SETTINGS_DEFAULTS
+  if (admin.status === "admin") {
+    ;[progress, settings] = await Promise.all([getSetupProgress(admin), getSettings(admin)])
+  }
+
+  const region = { timezone: settings.timezone, locale: settings.locale }
+  const count: Count = (value, one, many) => `${value.toLocaleString(region.locale)} ${value === 1 ? one : many}`
+  const notConnected = "No database connected"
+
+  // After requireAdmin(), so the page is already rendering per request
+  const now = new Date()
+  const firstName = admin.status === "admin" ? admin.fullName?.trim().split(/\s+/)[0] : undefined
+  const heading = `${greetingFor(hourOfDay(now, region))}${firstName ? `, ${firstName}` : ""}`
+
+  const steps = firstFormSteps(progress, count)
+  const next = steps.find((step) => !step.status?.done)
+
+  const tiles: StatTile[] = [
+    {
+      label: "Forms",
+      value: progress?.forms ?? null,
+      caption: progress ? `${count(progress.publishedForms, "form", "forms")} published` : notConnected,
+      href: "/admin/forms",
+      icon: FileText,
+    },
+    {
+      label: "Responses",
+      value: progress?.submissions ?? null,
+      caption: progress ? "Across all forms" : notConnected,
+      href: "/admin/responses",
+      icon: Inbox,
+    },
+    {
+      label: "Respondents",
+      value: progress?.respondents ?? null,
+      caption: progress ? count(progress.activeLinks, "active personal link", "active personal links") : notConnected,
+      href: "/admin/users",
+      icon: Users,
+    },
+    {
+      label: "Sites & locations",
+      value: progress?.sites ?? null,
+      caption: progress ? "Active" : notConnected,
+      href: "/admin/sites",
+      icon: MapPin,
+    },
+  ]
 
   return (
-    <Link
-      href={step.href}
-      className="group flex items-start gap-3 px-(--card-spacing) py-3.5 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60"
-    >
-      <Icon
-        className={done ? "mt-0.5 size-5 shrink-0 text-success" : "mt-0.5 size-5 shrink-0 text-muted-foreground"}
-        aria-hidden
+    <div className="flex flex-col gap-6">
+      <WelcomeHero
+        dateLabel={formatLongDay(now, region)}
+        heading={heading}
+        progress={
+          progress && {
+            done: steps.filter((step) => step.status?.done).length,
+            total: steps.length,
+            next: next ? { title: next.title, href: next.href } : null,
+          }
+        }
       />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">
-          <span className="sr-only">{done ? "Done: " : "To do: "}</span>
-          {number}. {step.title}
-        </p>
-        <p className="mt-0.5 text-[0.8125rem] text-text-secondary">{step.detail}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {step.status ? step.status.summary : "Not counted in preview mode"}
-          {step.phase ? ` · Screens arrive in Phase ${step.phase}` : null}
-        </p>
+      <StatTiles tiles={tiles} locale={region.locale} />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          <ChecklistCard
+            id="getting-started"
+            title="Getting started"
+            description="Three steps from a blank page to your first responses."
+            steps={steps}
+          />
+          <ChecklistCard
+            id="recurring-reports"
+            title="Recurring reports"
+            description="For reports that repeat, such as a weekly progress report from every site. Each site reports once per period."
+            badge={<Badge variant="secondary">Optional</Badge>}
+            steps={recurringReportSteps(progress, count)}
+          />
+        </div>
+        <WorkspaceSummary settings={settings} connected={progress !== null} />
       </div>
-      <ArrowRight
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-        aria-hidden
-      />
-    </Link>
+    </div>
   )
 }

@@ -38,6 +38,29 @@ export function formatDate(value: string | Date, region: RegionalSettings = DEFA
   }).format(toDate(value))
 }
 
+/** "Wednesday, 9 December": the date line on the overview. */
+export function formatLongDay(value: string | Date, region: RegionalSettings = DEFAULT_REGION): string {
+  return new Intl.DateTimeFormat(region.locale, {
+    timeZone: region.timezone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(toDate(value))
+}
+
+/** The hour of the day, 0 to 23, in the organisation's time zone. */
+export function hourOfDay(value: string | Date, region: RegionalSettings = DEFAULT_REGION): number {
+  const hour = new Intl.DateTimeFormat("en-GB", { timeZone: region.timezone, hour: "numeric", hourCycle: "h23" })
+  return Number(hour.format(toDate(value)))
+}
+
+/** Morning from 05:00, afternoon from 12:00, evening from 17:00 and through the night. */
+export function greetingFor(hour: number): "Good morning" | "Good afternoon" | "Good evening" {
+  if (hour >= 5 && hour < 12) return "Good morning"
+  if (hour >= 12 && hour < 17) return "Good afternoon"
+  return "Good evening"
+}
+
 /** Full ISO timestamp for title attributes and the <time> element. */
 export function isoString(value: string | Date): string {
   return toDate(value).toISOString()

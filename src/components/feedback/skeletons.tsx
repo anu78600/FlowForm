@@ -9,22 +9,25 @@ import { Skeleton } from "@/components/ui/skeleton"
 export function AdminShellSkeleton() {
   return (
     <div className="flex min-h-svh" aria-busy="true" aria-label="Loading">
-      <div className="hidden w-(--sidebar-width) shrink-0 flex-col border-r border-sidebar-border bg-sidebar [--sidebar-width:15.5rem] lg:flex">
-        <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
-          <Skeleton className="size-6 rounded-md" />
-          <Skeleton className="h-4 w-24" />
+      {/* The ink sidebar, from the same breakpoint as the real one (md) */}
+      <div className="hidden w-(--sidebar-width) shrink-0 flex-col bg-sidebar [--sidebar-width:15.5rem] md:flex">
+        <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3">
+          <Skeleton className="size-8 rounded-[0.5625rem] bg-sidebar-accent" />
+          <Skeleton className="h-4 w-24 bg-sidebar-accent" />
         </div>
-        <div className="flex flex-col gap-2 p-4">
+        <div className="flex flex-col gap-1.5 p-2 pt-3">
+          <Skeleton className="mb-2 h-9 w-full bg-sidebar-accent" />
           {Array.from({ length: 9 }, (_, i) => (
-            <Skeleton key={i} className="h-7 w-full" />
+            <Skeleton key={i} className="h-8 w-full bg-sidebar-accent/60" />
           ))}
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-14 items-center gap-3 border-b border-border bg-card px-4 lg:px-6">
+        <div className="flex h-14 items-center gap-3 border-b border-border/70 bg-background px-4 lg:px-6">
           <Skeleton className="size-7" />
           <Skeleton className="h-4 w-32" />
-          <Skeleton className="ml-auto size-7 rounded-full" />
+          <Skeleton className="ml-auto size-9 sm:w-56 lg:w-64" />
+          <Skeleton className="size-7 rounded-full" />
         </div>
         <div className="mx-auto w-full max-w-[1440px] p-4 lg:p-6">
           <PageSkeleton />
@@ -46,9 +49,29 @@ export function PageSkeleton() {
   )
 }
 
+/** The overview: hero, four figures, the checklists and the workspace card. */
+export function OverviewSkeleton() {
+  return (
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading">
+      <Skeleton className="h-64 rounded-2xl lg:h-56" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-28 rounded-xl sm:h-32" />
+        ))}
+      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <CardSkeleton rows={3} />
+        </div>
+        <CardSkeleton rows={6} />
+      </div>
+    </div>
+  )
+}
+
 export function CardSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-5 shadow-xs" aria-busy="true" aria-label="Loading">
+    <div className="rounded-lg bg-card p-5 shadow-xs ring-1 ring-border" aria-busy="true" aria-label="Loading">
       <Skeleton className="h-4 w-40" />
       <div className="mt-5 flex flex-col gap-3">
         {Array.from({ length: rows }, (_, i) => (
@@ -62,7 +85,7 @@ export function CardSkeleton({ rows = 4 }: { rows?: number }) {
 export function TableSkeleton({ rows = 6, columns = 4 }: { rows?: number; columns?: number }) {
   return (
     <div
-      className="overflow-hidden rounded-lg border border-border bg-card shadow-xs"
+      className="overflow-hidden rounded-lg bg-card shadow-xs ring-1 ring-border"
       aria-busy="true"
       aria-label="Loading"
     >

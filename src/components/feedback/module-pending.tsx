@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { EmptyState } from "@/components/feedback/empty-state"
+import { PhasePill } from "@/components/feedback/phase-pill"
 
 /**
  * The empty state of a module whose screens are built in a later phase. It
@@ -26,7 +27,9 @@ export function ModulePending({
   existing: number | null
   description: ReactNode
   action?: ReactNode
+  /** The phase that builds this screen, shown as a pill above the title. */
   phase: number
+  /** What arrives, as a sentence without the phase number. */
   phaseText: string
 }) {
   const title =
@@ -35,13 +38,14 @@ export function ModulePending({
       : emptyTitle
 
   return (
-    <div className="rounded-lg border border-border bg-card shadow-xs">
+    <div className="rounded-lg bg-card shadow-xs ring-1 ring-border">
       <EmptyState
         icon={icon}
+        eyebrow={<PhasePill phase={phase} className="mb-1" />}
         title={title}
         description={description}
         action={action}
-        footnote={`${phaseText} (Phase ${phase}).`}
+        footnote={`${phaseText}.`}
       />
     </div>
   )
