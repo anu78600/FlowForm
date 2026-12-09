@@ -75,7 +75,11 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Radius: chips 6 px, controls 8 px, cards 12 px, dialogs 16 px, badges pill */
@@ -158,16 +162,22 @@
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
 
-  /* Sidebar: light panel for now; Phase 2 step 3 switches it to ink */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #464c63;
-  --sidebar-muted-foreground: #60667d;
-  --sidebar-primary: #5b4cf5;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f0f1f7;
-  --sidebar-accent-foreground: #0d1126;
-  --sidebar-border: #e4e6ef;
-  --sidebar-ring: #7b6dfb;
+  /* Brand gradient (logo mark, hero panels): white marks on it need 3:1 */
+  --brand-from: #8b7ffc;
+  --brand-to: #4232d4;
+
+  /* Sidebar: an ink panel */
+  --sidebar: #0d1126;
+  --sidebar-foreground: #a7aecb;
+  --sidebar-muted-foreground: #8088a7; /* group labels, icons */
+  --sidebar-primary: #8b7ffc; /* current-item bar and icon */
+  --sidebar-primary-foreground: #0d1126;
+  --sidebar-accent: #1a1f3a; /* hover */
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-active: #1f2045; /* current item: iris-tinted ink */
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-border: #1e2440;
+  --sidebar-ring: #8b7ffc;
 }
 
 @layer base {

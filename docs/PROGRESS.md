@@ -42,9 +42,9 @@ Waiting for your Supabase project:
 - [ ] Vercel project with a preview deployment (whenever you're ready)
 
 ## Phase 2: New look and general-purpose product
-- [ ] 1. Design tokens and fonts, with every colour pair checked for WCAG AA contrast by script
-- [ ] 2. Components restyled (buttons, inputs, selects, cards, badges, tabs, tables, menus, dialogs, tooltips, toasts)
-- [ ] 3. App shell: dark sidebar, new navigation groups, translucent top bar, ⌘K command palette
+- [x] 1. Design tokens and fonts, with every colour pair checked for WCAG AA contrast by script
+- [x] 2. Components restyled (buttons, inputs, selects, cards, badges, tabs, tables, menus, dialogs, tooltips, toasts)
+- [x] 3. App shell: dark sidebar, new navigation groups, translucent top bar, ⌘K command palette
 - [ ] 4. Overview and empty states
 - [ ] 5. Sign-in, settings, People & access, audit log
 - [ ] 6. General-purpose wording, design-system doc v2, screenshots, all checks pass

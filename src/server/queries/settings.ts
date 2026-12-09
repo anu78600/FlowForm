@@ -1,15 +1,21 @@
 import "server-only"
 
+import { cache } from "react"
+
 import type { AdminUser } from "@/server/auth"
 import type { Tables } from "@/types/database"
 
 export type AppSettings = Tables<"app_settings">
 
-export async function getSettings(admin: AdminUser): Promise<AppSettings> {
+/**
+ * One query per request (React cache, keyed on the per-request admin object),
+ * however many components ask: the admin shell and the page both read it.
+ */
+export const getSettings = cache(async (admin: AdminUser): Promise<AppSettings> => {
   const { data, error } = await admin.supabase.from("app_settings").select("*").eq("id", true).single()
   if (error) throw new Error(`Could not load the settings: ${error.message}`)
   return data
-}
+})
 
 /**
  * The database defaults (migration 02), shown read-only in preview mode so

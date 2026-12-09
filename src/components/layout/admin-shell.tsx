@@ -1,14 +1,34 @@
 import { cookies } from "next/headers"
+import { unstable_rethrow } from "next/navigation"
 import type { ReactNode } from "react"
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { requireAdmin } from "@/server/auth"
+import { requireAdmin, type AdminUser, type PreviewUser } from "@/server/auth"
 import { getEnvironmentLabel } from "@/server/env"
+import { getSettings, SETTINGS_DEFAULTS } from "@/server/queries/settings"
 
 import { AppSidebar } from "./app-sidebar"
 import { PreviewBanner } from "./preview-banner"
 import { TopBar } from "./top-bar"
 import type { MenuUser } from "./user-menu"
+import type { Workspace } from "./workspace-card"
+
+/**
+ * The organisation name for the sidebar. The settings query is shared with the
+ * page (React cache), and a failure here only dims the card: the page reports
+ * its own errors.
+ */
+async function loadWorkspace(user: AdminUser | PreviewUser): Promise<Workspace> {
+  if (user.status === "preview") return { name: SETTINGS_DEFAULTS.organization_name, state: "preview" }
+  try {
+    const settings = await getSettings(user)
+    return { name: settings.organization_name, state: "connected" }
+  } catch (error) {
+    unstable_rethrow(error)
+    console.error("[shell] could not load the workspace settings:", error)
+    return { name: SETTINGS_DEFAULTS.organization_name, state: "unreachable" }
+  }
+}
 
 /**
  * The administrator frame. It reads the session, so it renders per request
@@ -17,7 +37,8 @@ import type { MenuUser } from "./user-menu"
  */
 export async function AdminShell({ children }: { children: ReactNode }) {
   const user = await requireAdmin()
-  const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false"
+  const [cookieStore, workspace] = await Promise.all([cookies(), loadWorkspace(user)])
+  const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false"
 
   const menuUser: MenuUser =
     user.status === "preview"
@@ -26,7 +47,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
-      <AppSidebar />
+      <AppSidebar workspace={workspace} />
       <SidebarInset className="min-w-0 bg-background">
         <TopBar user={menuUser} environment={getEnvironmentLabel()} />
         {user.status === "preview" ? <PreviewBanner /> : null}

@@ -14,14 +14,20 @@ import {
 import type { Route } from "next"
 
 /**
- * The admin navigation: one entry per module. The sidebar, the breadcrumbs and
- * the tests all read this list, so a module is added in one place.
+ * The admin navigation: one entry per module, plus the actions that live under
+ * a module. The sidebar, the command menu, the breadcrumbs and the tests all
+ * read these lists, so a module is added in one place.
  */
 
-export interface NavItem {
+export interface NavLink {
   title: string
   href: Route
   icon: LucideIcon
+  /** Extra words the command menu matches, besides the title. */
+  keywords?: string[]
+}
+
+export interface NavItem extends NavLink {
   /** "exact" for the overview; everything else also matches its sub-pages. */
   match?: "exact" | "prefix"
 }
@@ -34,40 +40,83 @@ export interface NavGroup {
 export const navGroups: NavGroup[] = [
   {
     label: null,
-    items: [{ title: "Overview", href: "/admin", icon: LayoutDashboard, match: "exact" }],
-  },
-  {
-    label: "Forms",
     items: [
-      { title: "Forms", href: "/admin/forms", icon: FileText },
-      { title: "Create form", href: "/admin/forms/create", icon: FilePlus2 },
+      {
+        title: "Overview",
+        href: "/admin",
+        icon: LayoutDashboard,
+        match: "exact",
+        keywords: ["home", "dashboard", "getting started"],
+      },
+      { title: "Forms", href: "/admin/forms", icon: FileText, keywords: ["surveys", "questionnaires", "builder"] },
     ],
   },
   {
-    label: "Collection",
+    label: "Results",
     items: [
-      { title: "Responses", href: "/admin/responses", icon: Inbox },
-      { title: "Reporting periods", href: "/admin/periods", icon: CalendarRange },
-      { title: "Analytics", href: "/admin/analytics", icon: ChartColumn },
+      {
+        title: "Responses",
+        href: "/admin/responses",
+        icon: Inbox,
+        keywords: ["submissions", "answers", "reports", "export"],
+      },
+      {
+        title: "Analytics",
+        href: "/admin/analytics",
+        icon: ChartColumn,
+        keywords: ["charts", "insights", "dashboard"],
+      },
     ],
   },
   {
-    label: "Directory",
+    label: "Organisation",
     items: [
-      { title: "Sites & locations", href: "/admin/sites", icon: MapPin },
-      { title: "Users & access", href: "/admin/users", icon: Users },
+      {
+        title: "People & access",
+        href: "/admin/users",
+        icon: Users,
+        keywords: ["users", "respondents", "administrators", "personal links"],
+      },
+      { title: "Sites & locations", href: "/admin/sites", icon: MapPin, keywords: ["places", "projects", "import"] },
+      {
+        title: "Reporting periods",
+        href: "/admin/periods",
+        icon: CalendarRange,
+        keywords: ["weeks", "cycles", "deadlines", "schedule"],
+      },
     ],
   },
   {
     label: "System",
     items: [
-      { title: "Audit logs", href: "/admin/audit-logs", icon: ScrollText },
-      { title: "Settings", href: "/admin/settings", icon: Settings },
+      {
+        title: "Audit logs",
+        href: "/admin/audit-logs",
+        icon: ScrollText,
+        keywords: ["history", "activity", "security"],
+      },
+      {
+        title: "Settings",
+        href: "/admin/settings",
+        icon: Settings,
+        keywords: ["organisation", "time zone", "security", "preferences"],
+      },
     ],
   },
 ]
 
 export const navItems: NavItem[] = navGroups.flatMap((group) => group.items)
+
+/** The sidebar's primary button. */
+export const createFormAction: NavLink = {
+  title: "Create form",
+  href: "/admin/forms/create",
+  icon: FilePlus2,
+  keywords: ["new", "add", "survey", "questionnaire"],
+}
+
+/** Things to do rather than places to go: the command menu's first group. */
+export const navActions: NavLink[] = [createFormAction]
 
 function matches(href: string, pathname: string, match: NavItem["match"]) {
   if (match === "exact") return pathname === href
@@ -76,7 +125,7 @@ function matches(href: string, pathname: string, match: NavItem["match"]) {
 
 /**
  * The single item to highlight for a path: the longest matching href wins, so
- * /admin/forms/create highlights "Create form", not "Forms".
+ * /admin/forms/create highlights "Forms", the module it belongs to.
  */
 export function activeNavItem(pathname: string): NavItem | null {
   let best: NavItem | null = null
@@ -93,8 +142,11 @@ export interface Crumb {
   href: Route | null
 }
 
+/** Sub-pages with a name of their own: the actions, which live under a module. */
+const subPageTitles = new Map<string, string>(navActions.map((action) => [action.href, action.title]))
+
 /**
- * Breadcrumbs for an admin path: the module, then any known sub-page. Unknown
+ * Breadcrumbs for an admin path: the module, then the sub-page. Unknown
  * trailing segments (record IDs) are shown as "Details" until their page
  * supplies a name.
  */
@@ -102,16 +154,9 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   const path = pathname.replace(/\/+$/, "") || "/"
   const item = activeNavItem(path)
   if (!item) return []
-  if (item.href === "/admin") return [{ title: "Overview", href: null }]
-
-  const parent = item.href === "/admin/forms/create" ? navItems.find((i) => i.href === "/admin/forms") : null
-  const crumbs: Crumb[] = parent ? [{ title: parent.title, href: parent.href }] : []
-
-  if (path === item.href) {
-    crumbs.push({ title: item.title, href: null })
-  } else {
-    crumbs.push({ title: item.title, href: item.href })
-    crumbs.push({ title: "Details", href: null })
-  }
-  return crumbs
+  if (path === item.href) return [{ title: item.title, href: null }]
+  return [
+    { title: item.title, href: item.href },
+    { title: subPageTitles.get(path) ?? "Details", href: null },
+  ]
 }

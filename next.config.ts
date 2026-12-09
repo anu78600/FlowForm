@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   poweredByHeader: false,
+  // The sidebar's workspace card owns the bottom-left corner
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {

@@ -60,7 +60,10 @@ const PAIRS = [
   ["sidebar-foreground", "sidebar-accent", TEXT, "navigation items, hovered"],
   ["sidebar-accent-foreground", "sidebar-accent", TEXT, "the current navigation item"],
   ["sidebar-muted-foreground", "sidebar", TEXT, "navigation group labels"],
+  ["sidebar-muted-foreground", "sidebar-accent", TEXT, "workspace status line"],
+  ["sidebar-active-foreground", "sidebar-active", TEXT, "the current navigation item"],
   ["sidebar-primary-foreground", "sidebar-primary", TEXT, "text on brand fills in the sidebar"],
+  ["primary-foreground", "sidebar", TEXT, "white text in the sidebar (logo, workspace name)"],
 
   // Non-text: control borders, focus rings, indicators
   ["input", "card", NON_TEXT, "input and select borders on cards"],
@@ -69,7 +72,12 @@ const PAIRS = [
   ["ring", "background", NON_TEXT, "focus ring on the canvas"],
   ["primary", "card", NON_TEXT, "switches, checkboxes, progress"],
   ["sidebar-primary", "sidebar", NON_TEXT, "current-item indicator in the sidebar"],
+  ["sidebar-primary", "sidebar-active", NON_TEXT, "current-item icon on its fill"],
+  ["sidebar-muted-foreground", "sidebar-accent", NON_TEXT, "icons on a hovered item"],
   ["sidebar-ring", "sidebar", NON_TEXT, "focus ring in the sidebar"],
+  ["primary", "sidebar", NON_TEXT, "the Create form button's edge on the sidebar"],
+  ["primary-foreground", "brand-from", NON_TEXT, "white logo glyph on the gradient's light end"],
+  ["primary-foreground", "brand-to", NON_TEXT, "white logo glyph on the gradient's dark end"],
 ]
 
 function readTokens(css) {

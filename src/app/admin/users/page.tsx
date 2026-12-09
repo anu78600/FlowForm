@@ -16,13 +16,13 @@ import { listAdministrators } from "@/server/queries/administrators"
 import { countRows } from "@/server/queries/counts"
 import { getSettings } from "@/server/queries/settings"
 
-export const metadata: Metadata = { title: "Users & access" }
+export const metadata: Metadata = { title: "People & access" }
 
 export default function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Users & access"
+        title="People & access"
         description="Administrators who manage FormFlow, the in-charges who submit reports, and their personal form links."
       />
       <Tabs defaultValue="administrators" className="gap-4">
