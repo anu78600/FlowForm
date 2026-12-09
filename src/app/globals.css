@@ -38,6 +38,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-selection: var(--selection);
@@ -111,7 +112,8 @@
   --accent: #eef0f6; /* neutral hover fill for menu items */
   --accent-foreground: #0d1126;
   --border: #e4e6ef;
-  --input: #868da3; /* control borders: at least 3:1 on cards and canvas */
+  --border-strong: #d3d6e2; /* outline buttons, keycaps, outline badges */
+  --input: #868da3; /* input borders: at least 3:1 on cards and canvas */
   --selection: #dcd8fe;
 
   /* Text: ink */
