@@ -3,7 +3,7 @@
 > Updated at the end of every step. An item is ticked only when it works and has been verified, not when it has merely been written.
 > `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (step 1 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
+**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (steps 1 and 2 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
 
 The plan has 10 phases ([05](05-development-plan.md)). It replaces plan v1 of 8 Dec 2026, whose Phases 0 and 1 are now Phase 1 below.
 
@@ -53,7 +53,7 @@ Waiting for your Supabase project (set up at the end):
 ## Phase 3: Form builder
 Built in eight steps. Saving is tested against the real migrations in PGlite; clicking through saved forms waits for Supabase.
 - [x] 1. Form model: the 16 question types with their rules and settings, question keys and link names, answer checks for every type, publish checks and the change summary. 85 new unit tests pass
-- [ ] 2. Migration 09: create a form, autosave with conflict detection, new draft from the live version, publish, duplicate and status changes, with database tests (a published version can't change, a stale autosave is refused, a form can't have two drafts)
+- [x] 2. Migration 09: create a form, autosave with conflict detection, new draft from the live version, publish, duplicate and status changes. 24 database tests pass, including the acceptance tests: a published version can't change (even through direct table access), a stale autosave is refused, a form can't have two drafts
 - [ ] 3. Server actions for the builder, with validation, audit entries and tests
 - [ ] 4. Forms list (search, filters, sorting), create form and the form overview
 - [ ] 5. Builder: palette, canvas, settings panel for all 16 types, options editor with bulk paste

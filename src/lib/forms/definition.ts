@@ -3,7 +3,7 @@ import { z } from "zod"
 import { isCalendarDate } from "@/lib/dates"
 
 import { type ChoiceOption, keyFromTitle, OPTION_VALUE_PATTERN, QUESTION_KEY_PATTERN } from "./keys"
-import { QUESTION_TYPE_INFO, type QuestionType } from "./question-types"
+import { type AnswerKind, QUESTION_TYPE_INFO, type QuestionType } from "./question-types"
 
 /**
  * A form's content as the builder edits it and the database stores it: the
@@ -432,8 +432,17 @@ export function questionProblems(question: Question): DefinitionProblem[] {
   return problems
 }
 
-/** Everything that stops a draft from being published. Empty when it's ready. */
-export function publishProblems(definition: FormDefinition): DefinitionProblem[] {
+/**
+ * Everything that stops a draft from being published. Empty when it's ready.
+ * `earlierKinds` maps the keys used in the form's earlier versions to their
+ * answer kinds: a key can't change from numbers to text, for example, or
+ * analytics would mix the two. publish_form_version (migration 09) checks the
+ * essentials again.
+ */
+export function publishProblems(
+  definition: FormDefinition,
+  earlierKinds: ReadonlyMap<string, AnswerKind> = new Map(),
+): DefinitionProblem[] {
   const problems: DefinitionProblem[] = []
   if (!definition.questions.some((question) => QUESTION_TYPE_INFO[question.type].answerable)) {
     problems.push({
@@ -444,6 +453,16 @@ export function publishProblems(definition: FormDefinition): DefinitionProblem[]
   }
   definition.questions.forEach((question, index) => {
     problems.push(...questionProblems(question))
+    const kind = QUESTION_TYPE_INFO[question.type].answerKind
+    const earlier = earlierKinds.get(question.key)
+    if (earlier && earlier !== "none" && kind !== "none" && earlier !== kind) {
+      problems.push({
+        questionId: question.id,
+        path: ["key"],
+        message:
+          "This question takes a different kind of answer than in earlier versions. Give it a new key, so old and new answers aren't mixed.",
+      })
+    }
     const next = definition.questions[index + 1]
     if (question.type === "section" && (next === undefined || next.type === "section")) {
       problems.push({

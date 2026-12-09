@@ -26,6 +26,14 @@ export type QuestionType = (typeof QUESTION_TYPES)[number]
 
 export type QuestionGroup = "text" | "choice" | "number" | "datetime" | "media" | "layout"
 
+/**
+ * The kind of value a type's answers are. A question key keeps its kind from
+ * one version to the next, so analytics never mix numbers with text. The
+ * database's private.answer_kind() returns the same (migration 09; a test
+ * compares them).
+ */
+export type AnswerKind = "text" | "number" | "date" | "time" | "choice" | "choices" | "boolean" | "files" | "none"
+
 export interface QuestionTypeInfo {
   label: string
   /** One line for the palette: what the type is for. */
@@ -35,6 +43,7 @@ export interface QuestionTypeInfo {
   defaultTitle: string
   /** False for layout blocks (sections and information text), which take no answer. */
   answerable: boolean
+  answerKind: AnswerKind
   /** Choice types carry a list of options. */
   hasOptions: boolean
   /** Types whose input shows placeholder text. */
@@ -48,6 +57,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "text",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "text",
     hasOptions: false,
     hasPlaceholder: true,
   },
@@ -57,6 +67,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "text",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "text",
     hasOptions: false,
     hasPlaceholder: true,
   },
@@ -66,6 +77,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "text",
     defaultTitle: "Email address",
     answerable: true,
+    answerKind: "text",
     hasOptions: false,
     hasPlaceholder: true,
   },
@@ -75,6 +87,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "text",
     defaultTitle: "Phone number",
     answerable: true,
+    answerKind: "text",
     hasOptions: false,
     hasPlaceholder: true,
   },
@@ -84,6 +97,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "choice",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "choice",
     hasOptions: true,
     hasPlaceholder: false,
   },
@@ -93,6 +107,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "choice",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "choices",
     hasOptions: true,
     hasPlaceholder: false,
   },
@@ -102,6 +117,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "choice",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "choice",
     hasOptions: true,
     hasPlaceholder: true,
   },
@@ -111,6 +127,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "choice",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "boolean",
     hasOptions: false,
     hasPlaceholder: false,
   },
@@ -120,6 +137,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "number",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "number",
     hasOptions: false,
     hasPlaceholder: true,
   },
@@ -129,6 +147,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "number",
     defaultTitle: "Untitled question",
     answerable: true,
+    answerKind: "number",
     hasOptions: false,
     hasPlaceholder: true,
   },
@@ -138,6 +157,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "number",
     defaultTitle: "How would you rate it?",
     answerable: true,
+    answerKind: "number",
     hasOptions: false,
     hasPlaceholder: false,
   },
@@ -147,6 +167,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "datetime",
     defaultTitle: "Date",
     answerable: true,
+    answerKind: "date",
     hasOptions: false,
     hasPlaceholder: false,
   },
@@ -156,6 +177,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "datetime",
     defaultTitle: "Time",
     answerable: true,
+    answerKind: "time",
     hasOptions: false,
     hasPlaceholder: false,
   },
@@ -165,6 +187,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "media",
     defaultTitle: "Upload a file",
     answerable: true,
+    answerKind: "files",
     hasOptions: false,
     hasPlaceholder: false,
   },
@@ -174,6 +197,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "layout",
     defaultTitle: "Untitled section",
     answerable: false,
+    answerKind: "none",
     hasOptions: false,
     hasPlaceholder: false,
   },
@@ -183,6 +207,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, QuestionTypeInfo> = {
     group: "layout",
     defaultTitle: "Information",
     answerable: false,
+    answerKind: "none",
     hasOptions: false,
     hasPlaceholder: false,
   },

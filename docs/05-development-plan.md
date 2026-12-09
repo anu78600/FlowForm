@@ -114,8 +114,8 @@ Six steps, each committed on its own:
 - **Migration 09:** `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status`.
 
 **Acceptance tests**
-- [ ] Unit tests: the form-definition schema, the answer schema for every type, and the change summary.
-- [ ] Integration tests: a published version can't be changed, even by a direct API call; a stale autosave is rejected; a form can't have two drafts.
+- [x] Unit tests: the form-definition schema, the answer schema for every type, and the change summary.
+- [x] Integration tests: a published version can't be changed, even by a direct API call; a stale autosave is rejected; a form can't have two drafts. They pass on PGlite with the API's own roles, and run again against Supabase once it's connected.
 - [ ] Build a form with all 16 types and reorder it by mouse and by keyboard; it persists after a reload. Publish v1; editing creates a v2 draft while v1 stays live. Duplicate the form.
 
 ### Phase 4: Question types, logic and form design

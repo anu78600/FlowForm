@@ -693,34 +693,37 @@ The same steps are the **recovery procedure** if the administrator account is ev
 
 | Function | Purpose | Phase |
 |---|---|---|
-| `save_form_draft(version_id, expected_revision, definition jsonb)` | Upserts a draft's title, description, questions and options in one transaction. Rejects a stale revision. | 2 |
-| `create_draft_version(form_id)` | Copies the live version into draft v(n+1) | 2 |
-| `publish_form_version(version_id, change_note)` | Validates the draft, supersedes the previous version, sets the live version, writes the audit log | 2 |
-| `duplicate_form(form_id, new_slug, new_title)` | Copies a form into a new draft form | 2 |
-| `set_form_status(form_id, status)` | Publish, unpublish, close, reopen or archive, applying the transition rules | 2 |
-| `import_sites(rows jsonb, options jsonb)` | Validates and upserts sites by Site ID, matches or creates in-charges and creates assignments. Returns a result for every row. | 3 |
-| `generate_reporting_periods(cycle_id, first_start, count, open_offset, deadline_offset, late_window)` | Creates periods in bulk, for example 52 weeks | 3 |
-| `store_access_tokens(form_id, tokens jsonb)` | Saves hashed and encrypted tokens that the server generated | 4 |
-| `correct_submission(submission_id, answers jsonb, reason)` | Saves the old answers to the revision history, then applies the corrected answers | 5 |
-| `move_submission_site(submission_id, new_site_id, reason)` | Moves a report to the correct site; the unique rule still applies | 5 |
-| `set_submission_status(submission_id, status, note)` | Review, flag, return for correction, or void | 5 |
-| `dashboard_overview(form_id, period_id)` | Figures for the Overview page | 6 |
-| `analytics_period_summary`, `analytics_trend`, `analytics_site_progress`, `analytics_in_charges`, `analytics_issues` | Analytics queries (definitions in the architecture document, §6) | 6 |
+| `create_form(slug, title, category_id, description)` | Creates a form and its empty first draft | 3 (built) |
+| `save_form_draft(version_id, expected_revision, definition jsonb)` | Autosave. Replaces a draft's text, questions and options in one transaction and returns the new revision. Refuses a stale revision, a version that isn't a draft, and questions that belong to another version. | 3 (built) |
+| `create_draft_version(form_id)` | Returns the form's draft, or copies the live version into draft v(n+1) with new question IDs and the same keys | 3 (built) |
+| `publish_form_version(version_id, expected_revision, change_note)` | Checks the draft (a question to answer, enough options, keys that keep their kind of answer), supersedes the live version and puts the draft live. `expected_revision` is the revision the administrator reviewed, so later edits aren't published unseen. | 3 (built) |
+| `duplicate_form(form_id, new_slug, new_title)` | Copies a form's latest content (its draft, otherwise its live version) into a new draft form. Not copied: the access code, the dates and the cover image. | 3 (built) |
+| `set_form_status(form_id, status)` | Unpublish, close, reopen, archive or restore: published → draft, closed or archived; draft → published (if a version went live before) or archived; closed → published or archived; archived → draft | 3 (built) |
+| `import_sites(rows jsonb, options jsonb)` | Validates and upserts sites by Site ID, matches or creates in-charges and creates assignments. Returns a result for every row. | 6 |
+| `generate_reporting_periods(cycle_id, first_start, count, open_offset, deadline_offset, late_window)` | Creates periods in bulk, for example 52 weeks | 6 |
+| `store_access_tokens(form_id, tokens jsonb)` | Saves hashed and encrypted tokens that the server generated | 6 |
+| `correct_submission(submission_id, answers jsonb, reason)` | Saves the old answers to the revision history, then applies the corrected answers | 7 |
+| `move_submission_site(submission_id, new_site_id, reason)` | Moves a report to the correct site; the unique rule still applies | 7 |
+| `set_submission_status(submission_id, status, note)` | Review, flag, return for correction, or void | 7 |
+| `dashboard_overview(form_id, period_id)` | Figures for the Overview page | 8 |
+| `analytics_period_summary`, `analytics_trend`, `analytics_site_progress`, `analytics_in_charges`, `analytics_issues` | Analytics queries (definitions in the architecture document, §6) | 8 |
+
+The form functions (migration 09) run as the calling administrator (SECURITY INVOKER), so row level security, the version guards and the audit triggers apply exactly as they do to direct table access. A refusal the app should explain raises `P0001` with a plain message and a stable code in `HINT`: `not_found`, `not_a_draft`, `stale_revision`, `invalid_definition`, `cannot_publish`, `invalid_status_change` or `form_archived`. A link name in use fails with `23505` on `forms_slug_key`. Archived forms are read-only until restored. Locks are taken form first, then version, so no two functions wait on each other in opposite orders.
 
 ### 7.2 Public functions (EXECUTE granted to `service_role` only; SECURITY INVOKER)
 
 | Function | Purpose | Phase |
 |---|---|---|
-| `public_get_form(slug)` | The live version's definition, availability and open periods (safe fields only) | 4 |
-| `public_resolve_access_token(token_hash, slug)` | Validates a personal link and records its use | 4 |
-| `public_verify_access_code(slug, code, rate_key)` | Checks the code against its bcrypt hash, with rate limiting | 4 |
-| `public_list_eligible_sites(form_id, period_id, respondent_id)` | Returns only `id`, `code` and `name` | 4 |
-| `public_create_upload(form_id, question_id, draft_key, name, mime, size, rate_key)` | Registers a pending file | 4 |
-| `public_submit_response(payload jsonb, rate_key)` | The atomic submission (§8) | 4 |
+| `public_get_form(slug)` | The live version's definition, availability and open periods (safe fields only) | 5 |
+| `public_resolve_access_token(token_hash, slug)` | Validates a personal link and records its use | 6 |
+| `public_verify_access_code(slug, code, rate_key)` | Checks the code against its bcrypt hash, with rate limiting | 5 |
+| `public_list_eligible_sites(form_id, period_id, respondent_id)` | Returns only `id`, `code` and `name` | 6 |
+| `public_create_upload(form_id, question_id, draft_key, name, mime, size, rate_key)` | Registers a pending file | 5 |
+| `public_submit_response(payload jsonb, rate_key)` | The atomic submission (§8) | 5 |
 
 ### 7.3 Private helpers (schema `private`, never exposed)
 
-`is_admin()`, `assert_admin()`, `bootstrap_super_admin(email)`, `write_audit(…)` (SECURITY DEFINER), `check_rate_limit(key, max_hits, window_seconds)`, `new_reference_code()`, `touch_updated_at()`, and the guard and audit trigger functions.
+`is_admin()`, `assert_admin()`, `bootstrap_super_admin(email)`, `write_audit(…)` (SECURITY DEFINER), `check_rate_limit(key, max_hits, window_seconds)`, `new_reference_code()`, `touch_updated_at()`, and the guard and audit trigger functions. From migration 09: `answer_kind(type)` (the kind of value a type's answers are, matching the app's `answerKind`), `refuse(code, message)` (raises a refusal) and `copy_questions(from_version, to_version)`.
 
 ### 7.4 Functions built in Phase 1
 
@@ -819,7 +822,7 @@ Phase 1 creates migrations 01–08. Later phases add the functions they need.
 | `…_06_audit.sql` | `audit_logs`, append-only trigger, `write_audit`, row-change audit triggers (secret columns stored as `"[redacted]"`, noise columns such as `last_used_at` ignored), `log_admin_event`, `record_auth_event` | 1 |
 | `…_07_security.sql` | Enable RLS, policies, grants and revokes, default privileges | 1 |
 | `…_08_storage.sql` | Buckets and storage policies | 1 |
-| `…_09_form_functions.sql` | Builder and versioning functions | 3 |
+| `…_09_form_functions.sql` | `create_form`, `save_form_draft`, `create_draft_version`, `publish_form_version`, `duplicate_form`, `set_form_status`, and the helpers `answer_kind`, `refuse` and `copy_questions` | 3 |
 | `…_10_question_types_and_design.sql` | The ten new question types, form formats and design settings, templates | 4 |
 | `…_11_public_functions.sql` | Public functions, the rate limiter and upload cleanup | 5 |
 | `…_12_master_data_functions.sql` | People and site import, period generation | 6 |

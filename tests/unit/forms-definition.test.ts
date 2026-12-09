@@ -327,6 +327,24 @@ describe("publishProblems", () => {
     ])
   })
 
+  it("keeps each key's kind of answer from earlier versions", () => {
+    const workers = make("short_text", { key: "workers" })
+    expect(problemsOf(form(workers))).toEqual([])
+    const problems = publishProblems(form(workers), new Map([["workers", "number"]]))
+    expect(problems).toEqual([
+      {
+        questionId: workers.id,
+        path: ["key"],
+        message:
+          "This question takes a different kind of answer than in earlier versions. Give it a new key, so old and new answers aren't mixed.",
+      },
+    ])
+    expect(publishProblems(form(make("long_text", { key: "notes" })), new Map([["notes", "text"]]))).toEqual([])
+    expect(
+      publishProblems(form(make("section", { key: "intro" }), make("short_text")), new Map([["intro", "text"]])),
+    ).toEqual([])
+  })
+
   it("finds empty sections", () => {
     const empty = make("section")
     const problems = publishProblems(form(empty, make("section"), make("info"), make("short_text"), make("section")))

@@ -9,6 +9,25 @@ import type { Release, UpNext } from "./types"
  */
 export const releases: readonly Release[] = [
   {
+    version: "0.3.2",
+    date: "2026-12-09",
+    phase: 3,
+    title: "Saving and publishing forms in the database",
+    summary:
+      "The database can now create, save, publish and copy forms safely. There's still nothing new on screen: the builder that uses this comes in the next steps.",
+    changes: {
+      new: [
+        "A draft saves as a single change, so a form is never left half-saved.",
+        "If one draft is open in two tabs, the older tab can't overwrite the newer one. It's asked to reload instead.",
+        "Publishing checks the form can be filled in, puts it live, and keeps the previous version exactly as it was for the responses that used it.",
+        "Editing a live form starts a new draft, and the live version keeps working until the draft is published.",
+        "A question can't switch from numbers to text, or to another kind of answer, under the same name, so results stay comparable from one version to the next.",
+        "Forms can be duplicated, unpublished, closed, reopened, archived and restored. An archived form can't be edited until it's restored.",
+      ],
+      docs: ["The database guide describes the six new functions and the messages they give."],
+    },
+  },
+  {
     version: "0.3.1",
     date: "2026-12-09",
     phase: 3,

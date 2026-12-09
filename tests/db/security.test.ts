@@ -136,11 +136,20 @@ describe("schema-wide guarantees", () => {
     )
     expect(rows.map((r) => r.name)).toEqual([
       "private.admin_mfa_required",
+      "private.answer_kind",
       "private.assert_admin",
+      "private.copy_questions",
       "private.is_admin",
+      "private.refuse",
       "private.write_audit",
+      "public.create_draft_version",
+      "public.create_form",
       "public.current_admin_status",
+      "public.duplicate_form",
       "public.log_admin_event",
+      "public.publish_form_version",
+      "public.save_form_draft",
+      "public.set_form_status",
     ])
   })
 

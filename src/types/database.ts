@@ -1164,8 +1164,31 @@ export type Database = {
       }
     }
     Functions: {
+      create_draft_version: {
+        Args: {
+          p_form_id: string
+        }
+        Returns: Json
+      }
+      create_form: {
+        Args: {
+          p_slug: string
+          p_title: string
+          p_category_id?: string
+          p_description?: string
+        }
+        Returns: Json
+      }
       current_admin_status: {
         Args: never
+        Returns: Json
+      }
+      duplicate_form: {
+        Args: {
+          p_form_id: string
+          p_slug: string
+          p_title: string
+        }
         Returns: Json
       }
       log_admin_event: {
@@ -1175,6 +1198,14 @@ export type Database = {
           p_entity_id?: string
           p_summary?: string
           p_details?: Json
+        }
+        Returns: number
+      }
+      publish_form_version: {
+        Args: {
+          p_version_id: string
+          p_expected_revision: number
+          p_change_note?: string
         }
         Returns: number
       }
@@ -1189,6 +1220,21 @@ export type Database = {
           p_details?: Json
         }
         Returns: number
+      }
+      save_form_draft: {
+        Args: {
+          p_version_id: string
+          p_expected_revision: number
+          p_definition: Json
+        }
+        Returns: number
+      }
+      set_form_status: {
+        Args: {
+          p_form_id: string
+          p_status: Database["public"]["Enums"]["form_status"]
+        }
+        Returns: Database["public"]["Enums"]["form_status"]
       }
     }
     Enums: {

@@ -41,6 +41,15 @@ describe("question types", () => {
     expect(unanswerable).toEqual(["section", "info"])
   })
 
+  it("gives every answerable type a kind of answer, and layout blocks none", () => {
+    for (const type of QUESTION_TYPES) {
+      const info = QUESTION_TYPE_INFO[type]
+      expect(info.answerKind === "none", type).toBe(!info.answerable)
+    }
+    expect(QUESTION_TYPE_INFO.rating.answerKind).toBe(QUESTION_TYPE_INFO.percentage.answerKind)
+    expect(QUESTION_TYPE_INFO.dropdown.answerKind).not.toBe(QUESTION_TYPE_INFO.multiple_choice.answerKind)
+  })
+
   it("recognises type names", () => {
     expect(isQuestionType("rating")).toBe(true)
     expect(isQuestionType("matrix")).toBe(false)
