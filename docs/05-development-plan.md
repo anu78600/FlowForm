@@ -29,9 +29,9 @@
 
 | # | Phase | What you get | Status |
 |---|---|---|---|
-| 1 | Foundation and secure admin access | Architecture, a database with security rules, the admin area, sign-in, settings, the audit log | Built; live checks wait for your Supabase project |
-| 2 | New look and general-purpose product | A polished, modern interface, worded for any kind of form | **Next** |
-| 3 | Form builder | Create, edit, preview, publish and version forms with 16 core question types | Planned |
+| 1 | Foundation and secure admin access | Architecture, a database with security rules, the admin area, sign-in, settings, the audit log | Built; live checks wait for Supabase (set up at the end) |
+| 2 | New look and general-purpose product | A polished, modern interface, worded for any kind of form | Done |
+| 3 | Form builder | Create, edit, preview, publish and version forms with 16 core question types | **In progress** |
 | 4 | Question types, logic and form design | 10 more question types, conditional logic, three form formats, themes, templates | Planned |
 | 5 | Sharing and collecting responses | Public form pages, links, QR codes, embed code, secure submissions, uploads | Planned |
 | 6 | People, personal links and recurring reports | Respondents, personal links, sites, reporting periods, one report per site per period | Planned |
@@ -44,7 +44,7 @@
 
 **First real use.** Ordinary surveys can go live after Phase 5, and weekly site reporting after Phase 6, if the production setup from Phase 10 is brought forward. Phases 7–10 then add management, insight and hardening around a system that is already collecting data.
 
-**Database.** Phases 1 and 2 need no database. From Phase 3 the app saves data, so the Supabase dev project should exist by then (§4). Without it, features are still built and tested automatically, but you can't click through them.
+**Database.** You'll set up Supabase at the end (your decision, 9 Dec 2026). Until then every feature is built and tested automatically, saving included: the database tests run the real migrations in an in-process PostgreSQL. Screens that save open in preview mode, where you can try them without anything being stored. Checks that need a live database are listed under each phase in [PROGRESS](PROGRESS.md) and run once it's connected.
 
 ---
 
@@ -265,7 +265,7 @@ Six steps, each committed on its own:
 
 | What | When | Where to get it | Where it goes |
 |---|---|---|---|
-| Supabase dev project: project URL, publishable key, secret key | **Before Phase 3** (this also finishes Phase 1) | supabase.com → New project (the free plan is fine; Mumbai region). Then **Project Settings → API Keys** for the keys and **Data API** for the URL. | `.env.local`, and Vercel later |
+| Supabase dev project: project URL, publishable key, secret key | **At the end**, before going live (your decision). It also runs the live checks of the earlier phases | supabase.com → New project (the free plan is fine; Mumbai region). Then **Project Settings → API Keys** for the keys and **Data API** for the URL. | `.env.local`, and Vercel later |
 | Database password and a personal access token (for the CLI) | With the project | The password is set when you create the project and can be reset under **Database settings**. The token comes from **Account → Access Tokens**. | Your terminal session only, for `supabase link` and `npm run db:push` |
 | App secrets: `RESPONDENT_SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET` | Phase 5 | `npm run secrets:generate` on your machine | `.env.local` and Vercel |
 | Cloudflare Turnstile keys (optional, spam protection) | Phase 5 | Cloudflare dashboard → Turnstile | `.env.local` and Vercel |
@@ -337,7 +337,7 @@ Decisions 1–10 were accepted with the recommended defaults on 8 Dec 2026. Any 
 | Risk | Mitigation |
 |---|---|
 | The wider scope (any form, 26 question types) keeps growing | Phase gates with acceptance tests, small steps, and new ideas go to the "Later" list (§8) |
-| No database is connected yet | Phases 1 and 2 need none. Set up the free Supabase dev project before Phase 3; until then, features are tested automatically but can't be clicked through. |
+| No database is connected until the end | Saving and the security rules are tested automatically against the real migrations, and screens open in preview mode. Problems found only with a live database would surface late, so connecting it has time set aside for fixes, and the live checks are listed in PROGRESS. |
 | A report is submitted for the wrong site | Restricted mode; a review dialog showing the site and period in large type; "move to correct site" for the administrator |
 | Poor connectivity at sites | Answers kept on the device while filling in, safe retries, image downscaling, an offline banner |
 | Spam on public forms | Rate limits, an optional access code, optional Turnstile |

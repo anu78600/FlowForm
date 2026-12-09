@@ -284,7 +284,7 @@ What changed in each version, written for the owner. The entries live in `src/li
 | Element | Specification |
 |---|---|
 | Column | One reading column up to 896 px wide, header included, so the header's GitHub button lines up with the cards |
-| Up next | A dashed card at the top: the next phase, what it brings, and what is needed first |
+| Up next | A dashed card at the top: what comes next and what is needed first. It names the next phase, or reads “Still to come in Phase N” while that phase is under way, so its title isn't repeated by the phase section below |
 | Phase sections | An `h2` per phase over a hairline, with the number of versions and their dates on the right |
 | Versions | From 1024 px, the version number and date sit in a 128 px column on the left, sticky while their card scrolls past. A timeline runs between them and the cards: a dot level with each title (iris for the newest) and a 1 px line down to the next dot. Below 1024 px the number and date sit in one row above the card. |
 | Version card | The title (an `h3` that includes the version for screen readers), a one-line summary, then **New**, **Improved**, **Fixed** and **Documentation** groups, each a status badge over a bulleted list, and a link to the code changes on GitHub. The newest card carries a solid **Latest** badge. |

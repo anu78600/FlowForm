@@ -2,7 +2,7 @@
 
 A professional platform for building forms and surveys of any kind: feedback, registrations, assessments, inspections and recurring reports. You choose the question types and the layout, share a form by link, QR code or personal invitation, and analyse the answers. Forms are versioned, every answer is checked on the server, and the database itself enforces the rules. That includes the rule for recurring site reports, such as weekly progress reports from construction sites: one report per site per reporting period.
 
-**Status:** being built in 10 phases. Phase 1 (foundation and secure admin access) is built, and its live checks wait for the Supabase project. Phase 2 (the new design, "Iris & Ink") is done, and Phase 3 (the form builder) is next. It needs the Supabase dev project. The app's **Version log** (under System, at `/admin/version-log`) lists every version and what changed in it. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is built and verified, and [docs/05-development-plan.md](docs/05-development-plan.md) for the plan.
+**Status:** being built in 10 phases. Phase 1 (foundation and secure admin access) is built, and its live checks wait for the Supabase project. Phase 2 (the new design, "Iris & Ink") is done, and Phase 3 (the form builder) is in progress. Supabase is set up at the end; until then, screens that save open in preview mode, and saving is tested automatically against the real database rules. The app's **Version log** (under System, at `/admin/version-log`) lists every version and what changed in it. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is built and verified, and [docs/05-development-plan.md](docs/05-development-plan.md) for the plan.
 
 | Area | Technology |
 |---|---|

@@ -83,11 +83,11 @@ describe("version log entries", () => {
     expect(lock.packages?.[""]?.version).toBe(current)
   })
 
-  it("names every phase it mentions, and looks ahead to a later phase", () => {
+  it("names every phase it mentions, and looks ahead to this phase or a later one", () => {
     for (const release of releases) expect(PHASES[release.phase], `Phase ${release.phase}`).toBeTruthy()
     if (upNext) {
       expect(PHASES[upNext.phase]).toBeTruthy()
-      expect(upNext.phase).toBeGreaterThan(currentRelease().phase)
+      expect(upNext.phase).toBeGreaterThanOrEqual(currentRelease().phase)
       expect(sentence.safeParse(upNext.summary).success).toBe(true)
     }
   })

@@ -39,7 +39,9 @@ export function VersionLog({
   const latest = releases[0]?.version
   return (
     <div className="flex flex-col gap-12">
-      {upNext ? <UpNextCard upNext={upNext} /> : null}
+      {upNext ? (
+        <UpNextCard upNext={upNext} underway={releases.some((release) => release.phase === upNext.phase)} />
+      ) : null}
       {releasesByPhase(releases).map((group) => (
         <PhaseSection key={group.phase} group={group} latest={latest} all={releases} locale={locale} />
       ))}
@@ -51,7 +53,11 @@ export function VersionLog({
   )
 }
 
-function UpNextCard({ upNext }: { upNext: UpNext }) {
+/**
+ * What comes next. While a phase is under way its own section follows straight
+ * after, so the card names what's left of it instead of repeating its title.
+ */
+function UpNextCard({ upNext, underway }: { upNext: UpNext; underway: boolean }) {
   return (
     <section
       aria-labelledby="up-next-heading"
@@ -61,7 +67,7 @@ function UpNextCard({ upNext }: { upNext: UpNext }) {
         Up next
       </StatusBadge>
       <h2 id="up-next-heading" className="mt-3 text-lg leading-7 font-semibold tracking-[-0.01em]">
-        Phase {upNext.phase}: {PHASES[upNext.phase]}
+        {underway ? `Still to come in Phase ${upNext.phase}` : `Phase ${upNext.phase}: ${PHASES[upNext.phase]}`}
       </h2>
       <p className="mt-1 text-sm leading-6 text-text-secondary">{upNext.summary}</p>
       {upNext.needs ? (

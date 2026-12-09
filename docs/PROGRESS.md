@@ -3,7 +3,7 @@
 > Updated at the end of every step. An item is ticked only when it works and has been verified, not when it has merely been written.
 > `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (next). Phase 2 is done. Phase 3 needs the Supabase dev project, which also finishes Phase 1's live checks.
+**Last updated:** 9 Dec 2026 · **Current phase:** 3, Form builder (step 1 of 8 done). Supabase is set up at the end (your decision), so screens that save open in preview mode until then, and saving is tested automatically against the real database rules.
 
 The plan has 10 phases ([05](05-development-plan.md)). It replaces plan v1 of 8 Dec 2026, whose Phases 0 and 1 are now Phase 1 below.
 
@@ -36,7 +36,7 @@ Written and building; end-to-end verification needs the Supabase project:
 - [~] Settings: organisation, regional, security (form and validation done; saving needs the database)
 - [~] Audit logging (triggers and functions tested in PGlite) and the basic audit-log list (shows real entries once connected)
 
-Waiting for your Supabase project:
+Waiting for your Supabase project (set up at the end):
 - [ ] Supabase dev project created, migrations pushed, super administrator created
 - [ ] MFA enrolment, challenge and the "Require MFA" switch
 - [ ] Vercel project with a preview deployment (whenever you're ready)
@@ -51,14 +51,19 @@ Waiting for your Supabase project:
 - [x] 7. Version log (your request): every version and what changed, in the app under System, with links to the code changes on GitHub
 
 ## Phase 3: Form builder
-- [ ] Forms list, create form, form overview
-- [ ] Builder: palette, drag-and-drop canvas (mouse, touch, keyboard), settings panel, sections
-- [ ] 16 core question types, with question settings and validation rules
-- [ ] Autosave with conflict detection
-- [ ] Preview using the real renderer (desktop and phone frames)
-- [ ] Versioning: publish with change summary, draft from live, version history
-- [ ] Duplicate, unpublish, close and reopen, archive and restore
-- [ ] Immutability and stale-revision integration tests pass
+Built in eight steps. Saving is tested against the real migrations in PGlite; clicking through saved forms waits for Supabase.
+- [x] 1. Form model: the 16 question types with their rules and settings, question keys and link names, answer checks for every type, publish checks and the change summary. 85 new unit tests pass
+- [ ] 2. Migration 09: create a form, autosave with conflict detection, new draft from the live version, publish, duplicate and status changes, with database tests (a published version can't change, a stale autosave is refused, a form can't have two drafts)
+- [ ] 3. Server actions for the builder, with validation, audit entries and tests
+- [ ] 4. Forms list (search, filters, sorting), create form and the form overview
+- [ ] 5. Builder: palette, canvas, settings panel for all 16 types, options editor with bulk paste
+- [ ] 6. Builder: drag and drop (mouse, touch, keyboard), sections, duplicate and delete, shortcuts, autosave status and conflicts
+- [ ] 7. Form renderer for all 16 types, and the preview in desktop and phone frames
+- [ ] 8. Versions (publish with a change summary, history, read-only old versions), duplicate, unpublish, close, reopen, archive and restore; docs and screenshots
+
+Live checks once Supabase is connected:
+- [ ] Build a form with all 16 types and reorder it by mouse and by keyboard; it persists after a reload
+- [ ] Publish v1; editing creates a v2 draft while v1 stays live; duplicate the form
 
 ## Phase 4: Question types, logic and form design
 - [ ] 10 more question types: linear scale, NPS, matrix, ranking, slider, picture choice, signature, location, website link, hidden field
@@ -149,3 +154,6 @@ Waiting for your Supabase project:
 | 9 Dec 2026 | General forms first (sharing and responses in Phase 5), then recurring site reporting (Phase 6), on one submission engine | Proposed, change any time |
 | 9 Dec 2026 | Question types grow from 16 to 26 in Phase 4 | Proposed, change any time |
 | 9 Dec 2026 | An in-app Version log lists every version and what changed. Versions are numbered 0.phase.step until go-live (1.0.0), and each is tagged on GitHub | Version log: your request. Numbering: proposed, change any time |
+| 9 Dec 2026 | Supabase is set up at the end of the project. Until then, screens that save open in preview mode without storing anything, and saving is tested automatically against the real database rules | Agreed (your decision) |
+| 9 Dec 2026 | Form limits: up to 250 questions in a form and 250 options in a question; short answers up to 500 characters and long ones up to 5,000; ratings on a 3- to 10-point scale; up to 10 files per upload question, 10 MB each | Proposed, change any time |
+| 9 Dec 2026 | A draft saves even when unfinished. Publishing also needs: a question people can answer, at least 2 options on single-choice and dropdown questions, no empty sections, and limits that agree (a minimum no higher than its maximum) | Proposed, change any time |

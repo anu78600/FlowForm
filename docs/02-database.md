@@ -309,18 +309,36 @@ CHECK (`status <> 'published' OR current_version_id IS NOT NULL`).
 | `form_version_id` | uuid | NOT NULL; FK → `form_versions` ON DELETE CASCADE |
 | `key` | text | NOT NULL; `^[a-z][a-z0-9_]{0,62}$`; UNIQUE (`form_version_id`, `key`). Stays the same across versions. |
 | `type` | question_type | NOT NULL |
-| `title` | text | NOT NULL |
-| `description` | text | Help text |
-| `placeholder` | text | |
+| `title` | text | NOT NULL; 1 to 500 characters |
+| `description` | text | Help text, up to 5,000 characters. For an information block, its text. |
+| `placeholder` | text | Up to 200 characters. Only for types whose input shows one (text, email, phone, number, percentage, dropdown) |
 | `is_required` | boolean | NOT NULL DEFAULT false; CHECK false for `section` and `info` |
 | `position` | int | NOT NULL; UNIQUE (`form_version_id`, `position`) DEFERRABLE INITIALLY DEFERRED, so questions can be reordered in one transaction |
-| `default_value` | jsonb | Must pass the type's answer schema |
-| `validation` | jsonb | NOT NULL DEFAULT `'{}'`. May contain `min`, `max`, `step`, `decimals`, `min_length`, `max_length`, `pattern`, `min_selections`, `max_selections`, `scale`, `max_files`, `max_file_mb`, `accept`. |
-| `settings` | jsonb | NOT NULL DEFAULT `'{}'`. Type-specific presentation, such as the rating icon, yes/no labels or camera capture. |
-| `visibility` | jsonb | NULL means always shown. Otherwise `{"match":"all"\|"any","conditions":[{"question":"<key>","op":"equals","value":…}]}`. Conditions may only refer to **earlier** questions, so loops are impossible. A hidden section hides every question up to the next section. |
+| `default_value` | jsonb | Not used yet (always NULL). When it is, it must pass the type's answer rules |
+| `validation` | jsonb | NOT NULL DEFAULT `'{}'`. The type's answer rules, listed below |
+| `settings` | jsonb | NOT NULL DEFAULT `'{}'`. The type's presentation options, listed below |
+| `visibility` | jsonb | NULL means always shown, the only value before Phase 4. Otherwise `{"match":"all"\|"any","conditions":[{"question":"<key>","op":"equals","value":…}]}`. Conditions may only refer to **earlier** questions, so loops are impossible. A hidden section hides every question up to the next section. |
 | `created_at`, `updated_at` | | |
 
 UNIQUE (`form_version_id`, `id`) is the target of a composite foreign key from `submission_answers`. A trigger allows inserts, updates and deletes only while the parent version is a draft.
+
+**Rules and settings by type.** Keys are left out when not set. The schemas in `src/lib/forms/definition.ts` are the source of truth and refuse anything else; `src/lib/forms/answers.ts` turns the rules into answer checks.
+
+| Type | `validation` | `settings` |
+|---|---|---|
+| `short_text`, `long_text` | `min_length`, `max_length`: 1 to 500 (short) or 5,000 (long), which is also the ceiling when not set | none |
+| `number` | `min`, `max`, `decimals` (0 to 6) | `unit`, shown after the box (12 characters at most) |
+| `percentage` | `min`, `max` (within 0 to 100), `decimals` (0 to 2) | none |
+| `rating` | `scale`: 3 to 10 points, default 5 | `icon` (`star` or `number`), `low_label`, `high_label` |
+| `date` | `min`, `max`: a date (`2026-12-31`) or `today`, which moves with the calendar | none |
+| `time` | `min`, `max` as `HH:MM`. A minimum after the maximum is a range through midnight (a night shift) | none |
+| `single_choice`, `dropdown` | none | `shuffle` |
+| `multiple_choice` | `min_selections`, `max_selections` | `shuffle` |
+| `yes_no` | none | `yes_label`, `no_label` |
+| `file_upload` | `max_files` (1 to 10, default 1), `max_file_mb` (1 to 10, default 10), `accept` (`image`, `pdf`, `document`, `spreadsheet`; default all) | `use_camera`: open the camera on phones |
+| `email`, `phone`, `section`, `info` | none | none |
+
+Earlier drafts of this table also listed `step` and `pattern`. `decimals` covers `step`, and `pattern` is left out because a regular expression written in the builder could be slow enough to stall the server.
 
 **`question_options`**
 

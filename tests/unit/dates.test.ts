@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest"
 
-import { formatCalendarDate, formatCalendarRange, formatDate, formatLongDay, greetingFor, hourOfDay } from "@/lib/dates"
+import {
+  calendarDateIn,
+  formatCalendarDate,
+  formatCalendarRange,
+  formatDate,
+  formatLongDay,
+  greetingFor,
+  hourOfDay,
+  isCalendarDate,
+} from "@/lib/dates"
 
 const india = { timezone: "Asia/Kolkata", locale: "en-IN" }
 const london = { timezone: "Europe/London", locale: "en-GB" }
@@ -47,5 +56,22 @@ describe("calendar days", () => {
     expect(formatCalendarRange("2026-12-09", "2026-12-09")).toBe("9 Dec 2026")
     expect(formatCalendarRange("2026-12-08", "2026-12-09", "en-IN")).toBe("8–9 Dec 2026")
     expect(formatCalendarRange("2026-11-30", "2026-12-09", "en-IN")).toMatch(/^30 Nov\s*–\s*9 Dec 2026$/)
+  })
+})
+
+describe("calendar day checks", () => {
+  it("accepts only real days written as YYYY-MM-DD", () => {
+    for (const day of ["2026-12-09", "2028-02-29", "2026-01-31"]) expect(isCalendarDate(day)).toBe(true)
+    for (const day of ["2026-02-29", "2026-02-30", "2026-13-01", "2026-12-9", "09/12/2026", "2026-12-09T00:00"]) {
+      expect(isCalendarDate(day)).toBe(false)
+    }
+  })
+
+  it("finds today in the organisation's time zone", () => {
+    // 18:45 UTC on 9 Dec is already 10 Dec in India, and still 9 Dec in London.
+    const lateEvening = new Date("2026-12-09T18:45:00Z")
+    expect(calendarDateIn("Asia/Kolkata", lateEvening)).toBe("2026-12-10")
+    expect(calendarDateIn("Europe/London", lateEvening)).toBe("2026-12-09")
+    expect(calendarDateIn("UTC")).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)
   })
 })

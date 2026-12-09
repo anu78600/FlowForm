@@ -78,17 +78,18 @@
 │   │
 │   ├── lib/                                Code that runs in both browser and server (pure, no secrets)
 │   │   ├── forms/
-│   │   │   ├── question-types/             Registry: index.ts + one module per type
-│   │   │   ├── definition.ts               Zod schema of a form definition (builder ⇄ database)
+│   │   │   ├── question-types.ts           The 16 types: labels, palette groups, defaults (database enum order)
+│   │   │   ├── keys.ts                     Question keys and option values from titles; pasted option lists
+│   │   │   ├── definition.ts               Zod schema of a form definition (builder ⇄ database), publish checks
 │   │   │   ├── answers.ts                  buildAnswerSchema(definition) → Zod (browser and server)
-│   │   │   ├── visibility.ts               Conditional-logic evaluator
-│   │   │   ├── diff.ts                     Version change summary (added / removed / changed)
-│   │   │   └── format.ts                   Answer → display text / export cell
+│   │   │   ├── diff.ts                     Version change summary (added, removed, edited, moved)
+│   │   │   ├── visibility.ts               Conditional-logic evaluator (Phase 4)
+│   │   │   └── format.ts                   Answer → display text / export cell (Phase 7)
 │   │   ├── analytics/                      Simple and weighted aggregation (reference implementation)
 │   │   ├── csv.ts                          CSV writer with formula-injection escaping
 │   │   ├── dates.ts                        Timezone-aware formatting with Intl (no date library)
 │   │   ├── safe-redirect.ts                Only /admin paths are accepted after sign-in
-│   │   ├── validators/                     Shared Zod: auth, settings (slug from Phase 3; Site ID and phone from Phase 6)
+│   │   ├── validators/                     Shared Zod: auth, settings, slug (Site ID and phone from Phase 6)
 │   │   └── utils.ts                        cn() and small helpers
 │   │
 │   ├── server/                             Server-only code: every file starts with `import 'server-only'`
@@ -147,11 +148,12 @@
 
 ### Adding a question type
 
-1. Add the new value to the `question_type` enum in a migration.
-2. Create `lib/forms/question-types/<type>.ts` with its config schema, answer schema, defaults, export formatter and numeric projection.
-3. Create `components/form-renderer/fields/<type>.tsx`, the respondent field.
-4. Create `components/form-builder/settings/<type>.tsx`, the inspector panel.
-5. Register the type in `question-types/index.ts`. The builder palette, renderer, validation, exports and analytics pick it up automatically.
+1. Add the new value to the `question_type` enum in a migration, and to `QUESTION_TYPES` in `lib/forms/question-types.ts` in the same position (a unit test compares the two lists).
+2. In `question-types.ts`, give it a label, a one-line hint, a palette group and a default title.
+3. In `lib/forms/definition.ts`, add its rules to `VALIDATION_SCHEMAS`, its settings to `SETTINGS_SCHEMAS` and its member to `questionSchema`, plus any publish checks in `questionProblems`.
+4. In `lib/forms/answers.ts`, add its answer rules to `answerSchemaFor`. TypeScript reports the missing case until you do.
+5. Create `components/form-renderer/fields/<type>.tsx`, the respondent field, and `components/form-builder/settings/<type>.tsx`, the settings panel.
+6. From Phases 7 and 8: its export format (`lib/forms/format.ts`) and its chart.
 
 ### Safety rails
 

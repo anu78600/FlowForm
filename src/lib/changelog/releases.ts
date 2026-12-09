@@ -9,6 +9,30 @@ import type { Release, UpNext } from "./types"
  */
 export const releases: readonly Release[] = [
   {
+    version: "0.3.1",
+    date: "2026-12-09",
+    phase: 3,
+    title: "Groundwork for the form builder",
+    summary:
+      "Nothing new on screen yet: this is what the builder stands on. It defines what a form is made of, the rules for each kind of question, and the checks on every answer.",
+    changes: {
+      new: [
+        "The 16 question types are defined, from short text to file upload, each with its own settings and rules.",
+        "Rules a question can have: text length, number ranges and decimal places, date limits such as “not in the future”, time windows (night shifts too), how many options to tick, and file types and sizes.",
+        "Answers are checked against these rules, with a plain message when something is wrong, such as “Choose today or an earlier date”.",
+        "A form can be published only when it can be filled in: it has a question to answer, choice questions have enough options, no section is empty, and no limit contradicts another.",
+        "Each new version of a form will come with a summary of what changed: questions added, removed, edited or moved.",
+      ],
+      improved: [
+        "The Version log's Up next card says “Still to come in Phase 3” rather than repeating the title of the phase below it.",
+      ],
+      docs: [
+        "Supabase will be set up at the end, as you decided. Until then, screens that save open in preview mode, and saving is tested automatically.",
+        "The database guide lists the rules and settings of each question type.",
+      ],
+    },
+  },
+  {
     version: "0.2.7",
     date: "2026-12-09",
     phase: 2,
@@ -186,7 +210,6 @@ export const releases: readonly Release[] = [
 export const upNext: UpNext | null = {
   phase: 3,
   summary:
-    "Build forms with drag and drop from 16 question types, preview them on a phone, autosave as you go, and publish them as versions.",
-  needs:
-    "A Supabase dev project (the free plan is fine). Phase 3 is the first to save data, so the README's database steps come first.",
+    "Drafts that save safely, the forms list, building forms by drag and drop with all 16 question types, a phone and desktop preview, and publishing versions.",
+  needs: null,
 }

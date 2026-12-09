@@ -78,6 +78,25 @@ export function formatCalendarDate(value: string, locale: string = DEFAULT_REGIO
   return calendarFormat(locale).format(calendarDay(value))
 }
 
+/** True for a real calendar day written as YYYY-MM-DD: "2028-02-29" is one, "2026-02-30" is not. */
+export function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const day = calendarDay(value)
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value
+}
+
+/** The calendar day (YYYY-MM-DD) that `at` falls on in a time zone: "today" for the organisation. */
+export function calendarDateIn(timezone: string, at: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(at)
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? ""
+  return `${part("year")}-${part("month")}-${part("day")}`
+}
+
 /** "8–9 Dec 2026" for a span of calendar days, or one date when they are the same day. */
 export function formatCalendarRange(start: string, end: string, locale: string = DEFAULT_REGION.locale): string {
   if (start === end) return formatCalendarDate(start, locale)
