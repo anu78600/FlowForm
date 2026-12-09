@@ -8,6 +8,7 @@ import { StatTiles, type StatTile } from "@/components/overview/stat-tiles"
 import { WelcomeHero } from "@/components/overview/welcome-hero"
 import { WorkspaceSummary } from "@/components/overview/workspace-summary"
 import { Badge } from "@/components/ui/badge"
+import { currentRelease } from "@/lib/changelog"
 import { formatLongDay, greetingFor, hourOfDay } from "@/lib/dates"
 import { requireAdmin } from "@/server/auth"
 import { getSetupProgress, type SetupProgress } from "@/server/queries/overview"
@@ -174,7 +175,7 @@ async function Overview() {
             steps={recurringReportSteps(progress, count)}
           />
         </div>
-        <WorkspaceSummary settings={settings} connected={progress !== null} />
+        <WorkspaceSummary settings={settings} connected={progress !== null} version={currentRelease().version} />
       </div>
     </div>
   )

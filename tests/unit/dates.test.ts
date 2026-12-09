@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatDate, formatLongDay, greetingFor, hourOfDay } from "@/lib/dates"
+import { formatCalendarDate, formatCalendarRange, formatDate, formatLongDay, greetingFor, hourOfDay } from "@/lib/dates"
 
 const india = { timezone: "Asia/Kolkata", locale: "en-IN" }
 const london = { timezone: "Europe/London", locale: "en-GB" }
@@ -33,5 +33,19 @@ describe("dates in the organisation's time zone", () => {
     [23, "Good evening"],
   ] as const)("greets at %i:00 with %s", (hour, greeting) => {
     expect(greetingFor(hour)).toBe(greeting)
+  })
+})
+
+describe("calendar days", () => {
+  it("formats a day in the organisation's style without moving it to another day", () => {
+    expect(formatCalendarDate("2026-12-09")).toBe("9 Dec 2026")
+    expect(formatCalendarDate("2026-12-09", "en-US")).toBe("Dec 9, 2026")
+    expect(formatCalendarDate("2027-01-01", "en-IN")).toBe("1 Jan 2027")
+  })
+
+  it("shows one date for a single day and a span otherwise", () => {
+    expect(formatCalendarRange("2026-12-09", "2026-12-09")).toBe("9 Dec 2026")
+    expect(formatCalendarRange("2026-12-08", "2026-12-09", "en-IN")).toBe("8–9 Dec 2026")
+    expect(formatCalendarRange("2026-11-30", "2026-12-09", "en-IN")).toMatch(/^30 Nov\s*–\s*9 Dec 2026$/)
   })
 })

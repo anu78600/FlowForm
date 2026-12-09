@@ -61,6 +61,29 @@ export function greetingFor(hour: number): "Good morning" | "Good afternoon" | "
   return "Good evening"
 }
 
+/**
+ * A calendar day written as YYYY-MM-DD ("2026-12-09" becomes "9 Dec 2026"). It
+ * names a day, not a moment, so no time zone may move it to the day before.
+ */
+function calendarDay(value: string): Date {
+  return new Date(`${value}T00:00:00Z`)
+}
+
+function calendarFormat(locale: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
+}
+
+/** "9 Dec 2026" for a calendar day such as a version's release date. */
+export function formatCalendarDate(value: string, locale: string = DEFAULT_REGION.locale): string {
+  return calendarFormat(locale).format(calendarDay(value))
+}
+
+/** "8–9 Dec 2026" for a span of calendar days, or one date when they are the same day. */
+export function formatCalendarRange(start: string, end: string, locale: string = DEFAULT_REGION.locale): string {
+  if (start === end) return formatCalendarDate(start, locale)
+  return calendarFormat(locale).formatRange(calendarDay(start), calendarDay(end))
+}
+
 /** Full ISO timestamp for title attributes and the <time> element. */
 export function isoString(value: string | Date): string {
   return toDate(value).toISOString()

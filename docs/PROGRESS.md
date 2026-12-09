@@ -48,6 +48,7 @@ Waiting for your Supabase project:
 - [x] 4. Overview and empty states
 - [x] 5. Sign-in, settings, People & access, audit log
 - [x] 6. General-purpose wording, design-system doc v2 ([04](04-design-system.md)), a skip link, screenshots, all checks pass
+- [x] 7. Version log (your request): every version and what changed, in the app under System, with links to the code changes on GitHub
 
 ## Phase 3: Form builder
 - [ ] Forms list, create form, form overview
@@ -147,3 +148,4 @@ Waiting for your Supabase project:
 | 9 Dec 2026 | The interface is redesigned in Phase 2 (indigo brand colour, ink-dark sidebar, Plus Jakarta Sans), with every colour pair checked for contrast | Built: design system v2, "Iris & Ink" ([04](04-design-system.md)). Waiting for your review |
 | 9 Dec 2026 | General forms first (sharing and responses in Phase 5), then recurring site reporting (Phase 6), on one submission engine | Proposed, change any time |
 | 9 Dec 2026 | Question types grow from 16 to 26 in Phase 4 | Proposed, change any time |
+| 9 Dec 2026 | An in-app Version log lists every version and what changed. Versions are numbered 0.phase.step until go-live (1.0.0), and each is tagged on GitHub | Version log: your request. Numbering: proposed, change any time |

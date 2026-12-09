@@ -1,0 +1,192 @@
+import type { Release, UpNext } from "./types"
+
+/**
+ * Every version of FormFlow, newest first, shown on the Version log page
+ * (/admin/version-log). Each committed change adds an entry at the top:
+ * version 0.<phase>.<step>, package.json set to match, and the commit tagged
+ * v<version> (see AGENTS.md). The unit tests check the order, the numbering,
+ * the wording rules and package.json.
+ */
+export const releases: readonly Release[] = [
+  {
+    version: "0.2.7",
+    date: "2026-12-09",
+    phase: 2,
+    title: "Version log",
+    summary:
+      "A page that lists every version of FormFlow and what changed in it, so you can follow the work as it happens.",
+    changes: {
+      new: [
+        "Version log, under System in the sidebar: every version, newest first, grouped by phase.",
+        "Each version links to its exact code changes on GitHub, where every version is now tagged.",
+        "The overview's Workspace card shows the version you're on.",
+      ],
+      fixed: ["The hidden skip link no longer leaves a faint shadow along the top edge of the screen."],
+    },
+  },
+  {
+    version: "0.2.6",
+    date: "2026-12-09",
+    phase: 2,
+    title: "Design system v2 and a skip link",
+    summary:
+      "Phase 2 is finished: the design guide now matches the app, and keyboard users can jump straight to the content of a page.",
+    changes: {
+      new: ["“Skip to main content” is the first thing the Tab key reaches on every admin page."],
+      improved: [
+        "Corners are consistent: 12 px on cards and tiles, 16 px on the overview's welcome panel.",
+        "Drop-down lists match the other menus.",
+        "The loading placeholder shows the sidebar at the same screen widths as the real one.",
+      ],
+      docs: [
+        "Design system v2, “Iris & Ink”: colours with measured contrast, type, spacing, layouts, components and writing rules, checked against the app.",
+        "The first design preview is marked as replaced.",
+      ],
+    },
+  },
+  {
+    version: "0.2.5",
+    date: "2026-12-09",
+    phase: 2,
+    title: "Sign-in, settings, People & access and audit log",
+    summary: "The remaining screens get the new look, and every screen now speaks about forms and surveys in general.",
+    changes: {
+      new: [
+        "Sign-in pages are a split screen: the form on white beside an ink panel with an illustration. Phones show the form alone.",
+      ],
+      improved: [
+        "Settings are grouped into sections, each explained on the left, with a save bar that stays in view.",
+        "People & access: the In-charges tab is now Respondents, and administrators are listed with their initials, name and email.",
+        "The audit log labels people who answer forms as Respondent.",
+        "Page titles are larger, and reference codes are easier to pick out.",
+        "No construction-specific wording remains on any screen.",
+      ],
+    },
+  },
+  {
+    version: "0.2.4",
+    date: "2026-12-09",
+    phase: 2,
+    title: "Overview and empty states",
+    summary: "A new overview to start from, and empty screens that say what will appear there and when.",
+    changes: {
+      new: [
+        "Overview: a greeting with today's date, quick actions, a setup meter and four key figures.",
+        "A Getting started checklist (create, publish, collect) and an optional Recurring reports checklist, ticked from real counts.",
+        "A Workspace card with the organisation's regional settings.",
+      ],
+      improved: [
+        "Empty screens show an icon and one clear sentence, plus an “Arrives in Phase N” label where a later phase builds them.",
+        "Every module page is reworded for forms and surveys of any kind.",
+        "Loading placeholders match the new layout.",
+      ],
+    },
+  },
+  {
+    version: "0.2.3",
+    date: "2026-12-09",
+    phase: 2,
+    title: "Ink sidebar and command palette",
+    summary:
+      "A new frame for every admin page: a dark sidebar with clear groups, and a search box that jumps anywhere.",
+    changes: {
+      new: [
+        "Command palette: press Ctrl+K (⌘K on a Mac) from anywhere to search pages and actions.",
+        "A Create form button at the top of the sidebar.",
+        "The organisation's name and connection status at the foot of the sidebar.",
+      ],
+      improved: [
+        "Navigation is grouped into Results, Organisation and System, with the current page clearly marked.",
+        "The top bar is translucent and holds the search box.",
+        "Users & access is renamed People & access.",
+      ],
+    },
+  },
+  {
+    version: "0.2.2",
+    date: "2026-12-09",
+    phase: 2,
+    title: "Components restyled",
+    summary: "Buttons, fields, badges, tabs, tables, menus and dialogs move to the new look.",
+    changes: {
+      improved: [
+        "Buttons are bolder, with a new soft style and a clear focus ring for keyboard users.",
+        "Fields have a white fill and an iris outline while you type in them.",
+        "Badges are pills, and tabs come as a segmented control or an underlined row.",
+        "Tables have a muted header and roomier rows; cards and dialogs have more space and softer shadows.",
+      ],
+    },
+  },
+  {
+    version: "0.2.1",
+    date: "2026-12-09",
+    phase: 2,
+    title: "New colours and fonts",
+    summary:
+      "The foundation of the new look, “Iris & Ink”: a violet-blue brand colour, ink-dark text and a cool background.",
+    changes: {
+      new: [
+        "An iris brand colour, ink greys, and paired colours for success, warnings and errors.",
+        "Plus Jakarta Sans for text and Geist Mono for codes.",
+        "A script checks every colour pair against the WCAG AA contrast standard, and the checks fail if one falls short.",
+      ],
+      improved: ["One scale of corner sizes and shadows, shared by every component."],
+    },
+  },
+  {
+    version: "0.1.2",
+    date: "2026-12-09",
+    phase: 1,
+    title: "Plan v2: a platform for any form",
+    summary:
+      "FormFlow becomes a platform for any form or survey, with recurring site reports as one use case. The work is re-planned in 10 phases.",
+    changes: {
+      docs: [
+        "Development plan v2: 10 phases, each split into small steps that are saved to GitHub as they pass their checks.",
+        "Phase numbers on screens and in the documents follow the new plan.",
+        "The README and the architecture describe the wider scope.",
+      ],
+    },
+  },
+  {
+    version: "0.1.1",
+    date: "2026-12-08",
+    phase: 1,
+    title: "Admin area and sign-in",
+    summary: "The first working version: a secure admin area with every module, sign-in, settings and an audit list.",
+    changes: {
+      new: [
+        "An admin area with a collapsible sidebar, breadcrumbs and an account menu, on phones too.",
+        "A page for every module, each with an honest empty state until its phase is built.",
+        "Sign-in, sign-out and password reset, each recorded in the audit log.",
+        "Settings for the organisation, regional formats and security, checked in the browser and again on the server.",
+        "Preview mode, to look around the app without a database while it is being built.",
+        "Security headers, and a check that stops secret keys from ever reaching the browser.",
+      ],
+    },
+  },
+  {
+    version: "0.1.0",
+    date: "2026-12-08",
+    phase: 1,
+    title: "Foundations",
+    summary: "The architecture, the database design and the project's starting code.",
+    changes: {
+      new: [
+        "The database: tables, the one-report-per-site-per-period rule, an audit log, and row-level security so each person sees only what they should.",
+        "170 automated database tests that run without a server.",
+        "The project's code base: Next.js, TypeScript, Tailwind and shadcn/ui.",
+      ],
+      docs: ["Architecture, database, folder structure, design system and development plan, with diagrams."],
+    },
+  },
+]
+
+/** The next phase of the plan, shown at the top of the version log. */
+export const upNext: UpNext | null = {
+  phase: 3,
+  summary:
+    "Build forms with drag and drop from 16 question types, preview them on a phone, autosave as you go, and publish them as versions.",
+  needs:
+    "A Supabase dev project (the free plan is fine). Phase 3 is the first to save data, so the README's database steps come first.",
+}

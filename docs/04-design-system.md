@@ -159,7 +159,7 @@ Numbers in tables, tiles and counters use tabular figures. Headings use `text-ba
 | Sidebar | The ink panel: 248 px expanded, a 48 px icon rail when collapsed (with tooltips). Toggle with the button or Ctrl/⌘ + B; the state is kept in a cookie. Below 1024 px it becomes a slide-over sheet. |
 | Sidebar, top | Brand mark, "FormFlow", "Forms & surveys" |
 | Primary action | **Create form**, an iris button (a "+" in the icon rail) |
-| Navigation groups | Overview, Forms · **Results:** Responses, Analytics · **Organisation:** People & access, Sites & locations, Reporting periods · **System:** Audit logs, Settings. One list, `src/components/layout/nav-config.ts`, feeds the sidebar, the command palette, the breadcrumbs and the tests. |
+| Navigation groups | Overview, Forms · **Results:** Responses, Analytics · **Organisation:** People & access, Sites & locations, Reporting periods · **System:** Audit logs, Version log, Settings. One list, `src/components/layout/nav-config.ts`, feeds the sidebar, the command palette, the breadcrumbs and the tests. |
 | Current item | The `--sidebar-active` fill, white text, an iris icon and a 3 px iris bar on the left. A sub-page keeps its module highlighted (`aria-current="true"`); the page itself gets `aria-current="page"`. |
 | Sidebar, foot | The workspace card: the organisation's initial and name, and its connection state with a status dot ("Connected", "Preview · no database", "Database unreachable"). It opens Settings. |
 | Top bar | 56 px and translucent over the canvas (blurred, with a hairline). It holds the sidebar toggle, breadcrumbs, the search trigger, an environment badge outside production ("Development" or "Preview deployment", from 768 px), and the account menu. |
@@ -181,9 +181,10 @@ Numbers in tables, tiles and counters use tabular figures. Headings use `text-ba
 │  Sites     │ │ ① Create a form                 → │ │ Organisation        … │ │
 │  Periods   │ │ ② Publish it                    → │ │ Time zone           … │ │
 │ SYSTEM     │ │ ③ Share it and collect          → │ │ Database   ● Connected│ │
-│  Audit logs│ └───────────────────────────────────┘ └───────────────────────┘ │
-│  Settings  │ ┌ Recurring reports · Optional ─────┐                           │
-│ [F] Org  ● │ └───────────────────────────────────┘                           │
+│  Audit logs│ └───────────────────────────────────┘ │ Version        0.2.7 →│ │
+│  Versions  │ ┌ Recurring reports · Optional ─────┐ └───────────────────────┘ │
+│  Settings  │ └───────────────────────────────────┘                           │
+│ [F] Org  ● │                                                                 │
 └────────────┴────────────────────────────────────────────────────────────────┘
 ```
 
@@ -191,7 +192,7 @@ Numbers in tables, tiles and counters use tabular figures. Headings use `text-ba
 - A hero with the date and a greeting in the organisation's time zone, **Create form** and **View responses**, and a setup meter with the next step.
 - Four stat tiles of real counts: forms, responses, respondents, and sites and locations. In preview mode they show "–" and "No database connected".
 - Two checklists ticked from real counts, each step marked with the phase that builds its screens. **Getting started** has three steps: create, publish, share and collect. **Recurring reports** is optional and has four.
-- A workspace card with the regional settings.
+- A workspace card with the regional settings, the database connection and the FormFlow version, which opens the version log.
 
 Phase 8 replaces the checklists with the live dashboard: key figures, the response trend, recent responses and recent activity.
 
@@ -276,6 +277,19 @@ Each group of settings is a two-column section. Its title and one sentence sit o
 | Resilience | Answers autosave in the browser and are restored after a refresh. Photos are downscaled before upload, each with its own progress bar and retry. |
 | Confirmation | A reference number (`FF-7K2Q-X9MD`) and the time. For a recurring report, also the site and period, and "Submit for another site (2 remaining)" when more are pending. |
 
+### 6.6 Version log
+
+What changed in each version, written for the owner. The entries live in `src/lib/changelog/releases.ts`, newest first. Unit tests check their order, numbering and wording, and that `package.json` matches the newest entry.
+
+| Element | Specification |
+|---|---|
+| Column | One reading column up to 896 px wide, header included, so the header's GitHub button lines up with the cards |
+| Up next | A dashed card at the top: the next phase, what it brings, and what is needed first |
+| Phase sections | An `h2` per phase over a hairline, with the number of versions and their dates on the right |
+| Versions | From 1024 px, the version number and date sit in a 128 px column on the left, sticky while their card scrolls past. A timeline runs between them and the cards: a dot level with each title (iris for the newest) and a 1 px line down to the next dot. Below 1024 px the number and date sit in one row above the card. |
+| Version card | The title (an `h3` that includes the version for screen readers), a one-line summary, then **New**, **Improved**, **Fixed** and **Documentation** groups, each a status badge over a bulleted list, and a link to the code changes on GitHub. The newest card carries a solid **Latest** badge. |
+| Numbering | 0.phase.step until the go-live, which is 1.0.0. Every version is tagged on GitHub (`v0.2.7`), and each card links to the comparison with the version before it. |
+
 ---
 
 ## 7. Components
@@ -292,6 +306,7 @@ Built on shadcn/ui (Radix primitives, owned source in `src/components/ui`) and r
 | Data | Table, **StatTiles**, the segmented setup meter | **DataTable**, **FilterBar**, **ChartCard** (title, chart, "View as table", CSV) |
 | Feedback | Skeletons shaped like their page, **EmptyState**, **ModulePending**, **ErrorState**, **Notice**, Spinner | Progress |
 | Overview | **WelcomeHero**, **ChecklistCard**, **WorkspaceSummary**, **WorkspaceCard** (sidebar) | Live dashboard (Phase 8) |
+| Version log | **VersionLog**: the up-next card, phase sections, and version cards on a timeline | |
 | Domain | | QuestionCard, InspectorPanel, ConditionEditor, VersionBadge, PublishDialog, ShareCard (link, copy, QR, embed), SitePicker, PeriodBanner, ReviewDialog, Receipt |
 
 **Focus:** a global `:focus-visible` outline (2 px `--ring`, 2 px offset) on everything. Fields add an iris border and a soft 3 px ring (`--primary` at 20 %). Invalid fields use `--destructive` the same way.

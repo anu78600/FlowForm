@@ -2,7 +2,7 @@
 
 A professional platform for building forms and surveys of any kind: feedback, registrations, assessments, inspections and recurring reports. You choose the question types and the layout, share a form by link, QR code or personal invitation, and analyse the answers. Forms are versioned, every answer is checked on the server, and the database itself enforces the rules. That includes the rule for recurring site reports, such as weekly progress reports from construction sites: one report per site per reporting period.
 
-**Status:** being built in 10 phases. Phase 1 (foundation and secure admin access) is built, and its live checks wait for the Supabase project. Phase 2 (the new design, "Iris & Ink") is done, and Phase 3 (the form builder) is next. It needs the Supabase dev project. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is built and verified, and [docs/05-development-plan.md](docs/05-development-plan.md) for the plan.
+**Status:** being built in 10 phases. Phase 1 (foundation and secure admin access) is built, and its live checks wait for the Supabase project. Phase 2 (the new design, "Iris & Ink") is done, and Phase 3 (the form builder) is next. It needs the Supabase dev project. The app's **Version log** (under System, at `/admin/version-log`) lists every version and what changed in it. See [docs/PROGRESS.md](docs/PROGRESS.md) for what is built and verified, and [docs/05-development-plan.md](docs/05-development-plan.md) for the plan.
 
 | Area | Technology |
 |---|---|
@@ -114,3 +114,4 @@ Every push to `main` deploys to production, and other branches get preview deplo
 | [04 Design system](docs/04-design-system.md) | Colours, typography, layouts, components, charts (v2, “Iris & Ink”) |
 | [05 Development plan](docs/05-development-plan.md) | The 10 phases, acceptance tests, what is needed from you and when, decisions |
 | [Progress](docs/PROGRESS.md) | What is done and verified, decision log |
+| [Version log](src/lib/changelog/releases.ts) | Every version and what changed, shown in the app under System → Version log |

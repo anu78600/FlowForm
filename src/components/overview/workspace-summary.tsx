@@ -18,8 +18,19 @@ function labelFor(options: readonly { value: string | number; label: string }[],
   return options.find((option) => option.value === value)?.label ?? String(value)
 }
 
-/** The organisation's regional settings at a glance, with a way to change them. */
-export function WorkspaceSummary({ settings, connected }: { settings: WorkspaceDetails; connected: boolean }) {
+/**
+ * The organisation's regional settings at a glance, with a way to change them,
+ * plus the database connection and the version of FormFlow it runs.
+ */
+export function WorkspaceSummary({
+  settings,
+  connected,
+  version,
+}: {
+  settings: WorkspaceDetails
+  connected: boolean
+  version: string
+}) {
   const rows: [term: string, value: string][] = [
     ["Organisation", settings.organization_name],
     ["Time zone", labelFor(TIMEZONE_OPTIONS, settings.timezone)],
@@ -61,6 +72,18 @@ export function WorkspaceSummary({ settings, connected }: { settings: WorkspaceD
                 className={cn("size-2 rounded-full", connected ? "bg-status-good" : "bg-status-warning")}
               />
               {connected ? "Connected" : "Not connected (preview)"}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 py-2.5">
+            <dt className="shrink-0 text-muted-foreground">FormFlow version</dt>
+            <dd>
+              <Link
+                href="/admin/version-log"
+                className="font-medium text-primary tabular-nums underline-offset-4 hover:underline"
+              >
+                {version}
+                <span className="sr-only"> (open the version log)</span>
+              </Link>
             </dd>
           </div>
         </dl>

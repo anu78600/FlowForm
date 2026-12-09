@@ -69,6 +69,24 @@ export function OverviewSkeleton() {
   )
 }
 
+/** The version log: the up-next card, a phase heading and two versions beside their numbers. */
+export function VersionLogSkeleton() {
+  return (
+    <div className="flex flex-col gap-12" aria-busy="true" aria-label="Loading">
+      <Skeleton className="h-36 rounded-lg" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="mb-1 h-7 w-96 max-w-full" />
+        {Array.from({ length: 2 }, (_, i) => (
+          <div key={i} className="grid gap-2 lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-x-10">
+            <Skeleton className="h-5 w-32 lg:mt-6 lg:ml-auto lg:w-16" />
+            <Skeleton className="h-64 rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function CardSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="rounded-lg bg-card p-5 shadow-xs ring-1 ring-border" aria-busy="true" aria-label="Loading">

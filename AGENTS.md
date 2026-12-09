@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Version log
+
+Every committed change gets an entry at the top of `src/lib/changelog/releases.ts`, written in plain language for the owner, who reads it in the app at `/admin/version-log`.
+
+- Number versions `0.<phase>.<step>` (Phase 3, step 2 is `0.3.2`) until the go-live, which is `1.0.0`.
+- Set the same version with `npm version <version> --no-git-tag-version`, which updates `package.json` and the lockfile. The unit tests fail if they don't match the newest entry.
+- After committing, tag the commit and push the tag with it: `git tag -a v<version> -m "FormFlow <version>: <title>"`, then `git push origin main v<version>`. Each version card links to the comparison with the previous tag.
+- When a phase ends, point `upNext` at the next phase.

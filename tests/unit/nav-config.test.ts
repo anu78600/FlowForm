@@ -17,6 +17,7 @@ describe("admin navigation", () => {
       "Sites & locations",
       "Reporting periods",
       "Audit logs",
+      "Version log",
       "Settings",
     ])
     expect(navActions.map((action) => action.title)).toEqual(["Create form"])
@@ -52,6 +53,7 @@ describe("admin navigation", () => {
     expect(breadcrumbsFor("/admin/")).toEqual([{ title: "Overview", href: null }])
     expect(breadcrumbsFor("/admin/sites")).toEqual([{ title: "Sites & locations", href: null }])
     expect(breadcrumbsFor("/admin/users")).toEqual([{ title: "People & access", href: null }])
+    expect(breadcrumbsFor("/admin/version-log")).toEqual([{ title: "Version log", href: null }])
     expect(breadcrumbsFor("/admin/forms/create")).toEqual([
       { title: "Forms", href: "/admin/forms" },
       { title: "Create form", href: null },

@@ -3,6 +3,7 @@ import {
   ChartColumn,
   FilePlus2,
   FileText,
+  History,
   Inbox,
   LayoutDashboard,
   MapPin,
@@ -94,6 +95,12 @@ export const navGroups: NavGroup[] = [
         href: "/admin/audit-logs",
         icon: ScrollText,
         keywords: ["history", "activity", "security"],
+      },
+      {
+        title: "Version log",
+        href: "/admin/version-log",
+        icon: History,
+        keywords: ["what's new", "changelog", "release notes", "updates", "changes", "versions"],
       },
       {
         title: "Settings",
